@@ -1,6 +1,5 @@
 # Codemagic 流水线：免费 macOS 云，编出无签名 ipa
-# 用法：codemagic.io 用 GitHub 登录 → Add application → 选 shanshan-z123/miaoji-ios
-# → workflow 选 ios-unsigned → Start new build → Artifacts 里下载 Miaoji-unsigned.ipa
+# 用法：codemagic.io → Add application（HTTPS 公开仓库地址）→ workflow 选 ios-unsigned → Start new build
 
 workflows:
   ios-unsigned:
@@ -35,7 +34,9 @@ workflows:
             -scheme Miaoji \
             -configuration Release \
             -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
             -derivedDataPath build \
+            IPHONEOS_DEPLOYMENT_TARGET=15.0 \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
