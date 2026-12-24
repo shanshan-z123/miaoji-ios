@@ -30,8 +30,14 @@ jobs:
       - name: Show toolchain
         run: xcodebuild -version && xcrun --sdk iphoneos --show-sdk-version
 
-      - name: Install XcodeGen
-        run: brew install xcodegen
+      - name: Install XcodeGen (prebuilt)
+        run: |
+          curl -fsSL -o /tmp/xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip
+          unzip -oq /tmp/xcodegen.zip -d /tmp/xg
+          XG=$(find /tmp/xg -name xcodegen -type f | head -1)
+          echo "found: $XG"
+          sudo cp "$XG" /usr/local/bin/xcodegen
+          xcodegen --version
 
       - name: Generate Xcode project
         run: xcodegen generate
