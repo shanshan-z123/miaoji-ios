@@ -1,4 +1,4 @@
-name: Deploy PWA to Pages
+name: Deploy PWA to gh-pages
 
 on:
   workflow_dispatch:
@@ -7,23 +7,12 @@ on:
       - ".github/workflows/pages.yml"
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
+  contents: write
 
 jobs:
-  deploy:
+  publish:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-
       - name: Fetch web bundle
         env:
           WEB_URL: https://aka.doubaocdn.com/s/9s6g6HUUAw
@@ -33,15 +22,18 @@ jobs:
           unzip -oq web.zip -d public
           test -f public/index.html
           test -f public/manifest.webmanifest
+          test -f public/sw.js
           ls public/art | wc -l
+          touch public/.nojekyll
 
-      - uses: actions/configure-pages@v5
-        with:
-          enablement: true
-
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: public
-
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Push to gh-pages branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd public
+          git init -q
+          git config user.name "ci-bot"
+          git config user.email "ci-bot@users.noreply.github.com"
+          git add -A
+          git commit -qm "deploy pwa"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/shanshan-z123/miaoji-ios.git" HEAD:gh-pages
