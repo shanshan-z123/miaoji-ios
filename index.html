@@ -91,7 +91,7 @@ main{padding:20px 16px 24px;max-width:640px;margin:0 auto;position:relative;z-in
   padding:18px;box-shadow:var(--sh);margin-bottom:14px;animation:rise .22s ease-out both}
 .sheet-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px;gap:8px}
 .sheet-title{display:flex;align-items:baseline;gap:8px}
-.sheet-title h2{margin:0;font-size:15px;font-weight:700;letter-spacing:.3px}
+.sheet-title h2{margin:0;font-size:15px;font-weight:700;letter-spacing:.3px;white-space:nowrap;flex:none}
 .sheet-title .en{font-size:9px;letter-spacing:1.4px;color:var(--sub);text-transform:uppercase}
 .sheet-meta{font-size:12px;color:var(--sub)}
 .label{display:block;font-size:11.5px;color:var(--sub);margin:0 0 6px;font-weight:600;letter-spacing:.4px}
@@ -331,9 +331,10 @@ main{padding:0 16px 24px;max-width:520px;margin:0 auto;position:relative;z-index
 .statement{border-top:1.5px solid var(--line);padding:20px 20px 18px}
 .statement::after{content:none}
 .miko-card.blue{background:var(--blue);border-color:var(--blue-2)}
-.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:8px}
-.sheet-title{display:flex;align-items:center;gap:8px}
-.sheet-title h2{margin:0;font-size:21px;font-weight:900;letter-spacing:-.4px;color:var(--text)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:8px;min-width:0;flex-wrap:nowrap}
+.sheet-title{display:flex;align-items:center;gap:8px;min-width:0;flex:none}
+.sheet-head .sheet-meta{flex:none;white-space:nowrap}
+.sheet-title h2{margin:0;font-size:21px;font-weight:900;letter-spacing:-.4px;color:var(--text);white-space:nowrap;flex:none}
 .sheet-title .en{display:none}
 .sheet-meta{font-size:12px;color:var(--sub)}
 .label{display:block;font-size:12px;color:var(--sub);margin:0 0 7px;font-weight:600;letter-spacing:.2px}
@@ -385,8 +386,9 @@ main{padding:0 16px 24px;max-width:520px;margin:0 auto;position:relative;z-index
 .link-btn{border:0;background:transparent;color:var(--blue-ink);font-size:12px;font-weight:800;padding:2px}
 
 /* 记一笔：浅蓝主卡 + 三只小伙伴 */
-.play-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
-.play-head h2{margin:0;font-size:23px;font-weight:900;letter-spacing:-.5px}
+.play-head{display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:nowrap;min-width:0}
+.play-head .pill,.play-head .round-icon{flex:none}
+.play-head h2{margin:0;font-size:23px;font-weight:900;letter-spacing:-.5px;white-space:nowrap;flex:none}
 .play-cats{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;align-items:end;margin:2px 0 10px;padding:0 6px}
 .play-cats .miko-art{width:100%;height:96px;animation:wiggle 4.2s ease-in-out infinite}
 .play-cats .miko-art:nth-child(2){margin-top:-5px;animation-delay:-1.4s}
