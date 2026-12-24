@@ -26,6 +26,7 @@ jobs:
           test -f /tmp/pwa/index.html
           test -f /tmp/pwa/sw.js
           python3 - <<'PY'
+          import os, re
           p = '/tmp/pwa/index.html'
           s = open(p, encoding='utf-8').read()
           inject = (
@@ -39,7 +40,13 @@ jobs:
           if 'apple-touch-icon' not in s:
               s = s.replace('<head>', '<head>\n' + inject, 1)
           open(p, 'w', encoding='utf-8').write(s)
-          print('injected', 'apple-touch-icon' in s)
+
+          swp = '/tmp/pwa/sw.js'
+          sw = open(swp, encoding='utf-8').read()
+          ver = (os.environ.get('GITHUB_SHA') or 'dev')[:7]
+          sw = re.sub(r"const CACHE = '[^']*'", "const CACHE = 'miaoji-%s'" % ver, sw, count=1)
+          open(swp, 'w', encoding='utf-8').write(sw)
+          print('cache ver', ver)
           PY
           cp /tmp/pwa/index.html ./index.html
           cp /tmp/pwa/manifest.webmanifest ./manifest.webmanifest
@@ -48,6 +55,7 @@ jobs:
           cp -R /tmp/pwa/art ./art
           cp -R /tmp/pwa/icons ./icons
           touch .nojekyll
+          grep -o "const CACHE = '[^']*'" ./sw.js
           grep -c "play-head \\.pill" ./index.html
           ls art | wc -l
 
