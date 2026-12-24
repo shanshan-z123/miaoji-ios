@@ -1,4 +1,4 @@
-name: Deploy PWA to gh-pages
+name: Publish PWA
 
 on:
   workflow_dispatch:
@@ -13,27 +13,30 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - name: Fetch web bundle
+      - uses: actions/checkout@v4
+
+      - name: Stage web files into repo root
         env:
           WEB_URL: https://aka.doubaocdn.com/s/9s6g6HUUAw
         run: |
           curl -fL "$WEB_URL" -o web.zip
-          mkdir -p public
-          unzip -oq web.zip -d public
-          test -f public/index.html
-          test -f public/manifest.webmanifest
-          test -f public/sw.js
-          ls public/art | wc -l
-          touch public/.nojekyll
+          rm -rf /tmp/pwa && mkdir -p /tmp/pwa
+          unzip -oq web.zip -d /tmp/pwa
+          test -f /tmp/pwa/index.html
+          test -f /tmp/pwa/sw.js
+          cp /tmp/pwa/index.html ./index.html
+          cp /tmp/pwa/manifest.webmanifest ./manifest.webmanifest
+          cp /tmp/pwa/sw.js ./sw.js
+          rm -rf ./art ./icons
+          cp -R /tmp/pwa/art ./art
+          cp -R /tmp/pwa/icons ./icons
+          touch .nojekyll
+          ls art | wc -l
 
-      - name: Push to gh-pages branch
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Commit and push
         run: |
-          cd public
-          git init -q
           git config user.name "ci-bot"
           git config user.email "ci-bot@users.noreply.github.com"
           git add -A
-          git commit -qm "deploy pwa"
-          git push -f "https://x-access-token:${GH_TOKEN}@github.com/shanshan-z123/miaoji-ios.git" HEAD:gh-pages
+          git commit -m "publish pwa site" || echo "no changes"
+          git push origin HEAD:main

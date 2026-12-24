@@ -2,87 +2,20 @@ name: Build iOS IPA
 
 on:
   push:
-    branches: [ main ]
+    paths:
+      - "MiaojiApp/**"
+      - "project.yml"
+      - "codemagic.yaml"
+      - ".github/workflows/ios.yml"
   workflow_dispatch:
 
 permissions:
   contents: write
 
-env:
-  ASSETS_URL: https://aka.doubaocdn.com/s/UFIlUPmWRu
-
 jobs:
   build:
     runs-on: macos-15-intel
-    timeout-minutes: 45
-
     steps:
       - uses: actions/checkout@v4
-
-      - name: Fetch web assets
-        run: |
-          curl -fL "$ASSETS_URL" -o assets.zip
-          unzip -oq assets.zip
-          test -f WebAssets/index.html
-          ls WebAssets/art | wc -l
-
-      - name: Show toolchain
-        run: xcodebuild -version && xcrun --sdk iphoneos --show-sdk-version
-
-      - name: Install XcodeGen (prebuilt)
-        run: |
-          curl -fsSL -o /tmp/xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip
-          unzip -oq /tmp/xcodegen.zip -d /tmp/xg
-          XG=$(find /tmp/xg -name xcodegen -type f | head -1)
-          sudo cp "$XG" /usr/local/bin/xcodegen
-          xcodegen --version
-
-      - name: Generate Xcode project
-        run: xcodegen generate
-
-      - name: Build unsigned app
-        id: build
-        run: |
-          set -o pipefail
-          xcodebuild \
-            -project Miaoji.xcodeproj \
-            -scheme Miaoji \
-            -configuration Release \
-            -sdk iphoneos \
-            -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            build 2>&1 | tee build.log
-
-      - name: Package IPA
-        run: |
-          mkdir -p out/Payload
-          cp -R build/Build/Products/Release-iphoneos/Miaoji.app out/Payload/
-          (cd out && zip -qry Miaoji-unsigned.ipa Payload)
-          ls -lh out/Miaoji-unsigned.ipa
-          mkdir -p dist
-          base64 -i out/Miaoji-unsigned.ipa -o dist/ipa.b64
-          split -b 500000 dist/ipa.b64 dist/ipa.b64.part.
-          rm -f dist/ipa.b64
-          ls -l dist
-
-      - name: Upload IPA artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: Miaoji-unsigned-ipa
-          path: |
-            out/Miaoji-unsigned.ipa
-            build.log
-          retention-days: 30
-
-      - name: Publish chunks to repo (best effort)
-        if: always()
-        continue-on-error: true
-        run: |
-          git config user.name "ci-bot"
-          git config user.email "ci-bot@users.noreply.github.com"
-          git add -A dist
-          git commit -m "ci: ipa chunks [skip ci]" || echo "no changes"
-          git push "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:main || echo "PUSH_FAILED"
+      - name: Note
+        run: echo "iOS 构建已改用 Codemagic（codemagic.yaml），本工作流仅做备份"
