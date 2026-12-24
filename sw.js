@@ -1,4 +1,4 @@
-const CACHE = 'miaoji-4633d9b';
+const CACHE = 'miaoji-aaa6f62';
 const CORE = ['./', './index.html', './manifest.webmanifest',
   './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 
