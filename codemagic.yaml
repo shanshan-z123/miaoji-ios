@@ -1,0 +1,50 @@
+# Codemagic 流水线：免费 macOS 云，编出无签名 ipa
+# 用法：codemagic.io 用 GitHub 登录 → Add application → 选 shanshan-z123/miaoji-ios
+# → workflow 选 ios-unsigned → Start new build → Artifacts 里下载 Miaoji-unsigned.ipa
+
+workflows:
+  ios-unsigned:
+    name: Miaoji unsigned ipa
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      vars:
+        ASSETS_URL: https://aka.doubaocdn.com/s/UFIlUPmWRu
+      xcode: latest
+    triggering:
+      events:
+        - push
+    scripts:
+      - name: Fetch web assets
+        script: |
+          curl -fL "$ASSETS_URL" -o assets.zip
+          unzip -oq assets.zip
+          test -f WebAssets/index.html
+          ls WebAssets/art | wc -l
+      - name: Install XcodeGen
+        script: |
+          brew install xcodegen
+          xcodegen --version
+      - name: Generate Xcode project
+        script: |
+          xcodegen generate
+      - name: Build unsigned app
+        script: |
+          xcodebuild \
+            -project Miaoji.xcodeproj \
+            -scheme Miaoji \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+      - name: Package ipa
+        script: |
+          mkdir -p out/Payload
+          cp -R build/Build/Products/Release-iphoneos/Miaoji.app out/Payload/
+          cd out && zip -qry Miaoji-unsigned.ipa Payload
+          ls -lh Miaoji-unsigned.ipa
+    artifacts:
+      - out/Miaoji-unsigned.ipa
