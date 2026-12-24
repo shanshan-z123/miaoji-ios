@@ -24,6 +24,22 @@ jobs:
           unzip -oq web.zip -d /tmp/pwa
           test -f /tmp/pwa/index.html
           test -f /tmp/pwa/sw.js
+          python3 - <<'PY'
+          p = '/tmp/pwa/index.html'
+          s = open(p, encoding='utf-8').read()
+          inject = (
+              '<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">\n'
+              '<link rel="icon" type="image/png" href="icons/icon-192.png">\n'
+              '<meta name="apple-mobile-web-app-capable" content="yes">\n'
+              '<meta name="mobile-web-app-capable" content="yes">\n'
+              '<meta name="apple-mobile-web-app-status-bar-style" content="default">\n'
+              '<link rel="manifest" href="manifest.webmanifest">\n'
+          )
+          if 'apple-touch-icon' not in s:
+              s = s.replace('<head>', '<head>\n' + inject, 1)
+          open(p, 'w', encoding='utf-8').write(s)
+          print('injected', 'apple-touch-icon' in s)
+          PY
           cp /tmp/pwa/index.html ./index.html
           cp /tmp/pwa/manifest.webmanifest ./manifest.webmanifest
           cp /tmp/pwa/sw.js ./sw.js
@@ -31,6 +47,7 @@ jobs:
           cp -R /tmp/pwa/art ./art
           cp -R /tmp/pwa/icons ./icons
           touch .nojekyll
+          grep -c apple-touch-icon ./index.html
           ls art | wc -l
 
       - name: Commit and push
