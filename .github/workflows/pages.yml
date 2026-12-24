@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 env:
-  WEB_URL: https://aka.doubaocdn.com/s/72Iu2s959f
+  WEB_URL: https://aka.doubaocdn.com/s/mRIIfSDe5R
 
 jobs:
   publish:
@@ -56,7 +56,7 @@ jobs:
           cp -R /tmp/pwa/icons ./icons
           touch .nojekyll
           grep -o "const CACHE = '[^']*'" ./sw.js
-          grep -c "play-head \\.pill" ./index.html
+          grep -c "function parseBill" ./index.html
           ls art | wc -l
 
       - name: Commit and push
