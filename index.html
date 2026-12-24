@@ -1,0 +1,2034 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAF7F0">
+<title>喵记账 · 儿童绘本手账</title>
+<style>
+:root{
+  color-scheme:light;
+  /* Miko-inspired cute sketch tokens */
+  --paper:#FAF7F0; --card:#FFFFFF; --card-2:#F8F3E9; --card-3:#F0E9DA;
+  --blue:#DCEEFB; --blue-2:#C4E2F8; --blue-ink:#3C7CB8;
+  --text:#4B4453; --sub:#8B8390; --faint:#B9B0B8; --line:#E3DBCE; --line-soft:#EEE8DD;
+  --ink:#4B4453; --ink-soft:#F3EDE2; --primary:#4B4453; --primary-soft:#F3EDE2; --primary-ink:#FFFFFF;
+  --expense:#E5745B; --income:#5BB36A;
+  --art-fill:#FFFFFF; --art-line:#4B4453; --dot:#E6DFD2; --blush:#F4A3B4;
+  --c1:#F28C38; --c2:#E5745B; --c3:#4A90D9; --c4:#5BB36A; --c5:#B39CD0;
+  --c6:#F6C945; --c7:#F29BB8; --c8:#9A9AA6; --c9:#66BDB2;
+  --sh:0 3px 0 rgba(75,68,83,.06),0 6px 16px rgba(75,68,83,.04);
+  --font-display:"Arial Rounded MT Bold","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --font-ui:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+html.dark{
+  color-scheme:dark;
+  --paper:#2A2730; --card:#37333D; --card-2:#423D49; --card-3:#4C4654;
+  --blue:#2D4054; --blue-2:#39546D; --blue-ink:#9BD0F5;
+  --text:#F5EFE5; --sub:#B2A9B4; --faint:#837B88; --line:#514A58; --line-soft:#463F4D;
+  --ink:#F5EFE5; --ink-soft:#463F4D; --primary:#F5EFE5; --primary-soft:#463F4D; --primary-ink:#2A2730;
+  --expense:#F29683; --income:#84D393;
+  --art-fill:#FFFFFF; --art-line:#4B4453; --dot:#3E3945; --blush:#F4A3B4;
+  --c1:#F5A65E; --c2:#F29683; --c3:#80B9E8; --c4:#84D393; --c5:#C9B7E4;
+  --c6:#F8D97A; --c7:#F5B2C9; --c8:#AEAAB6; --c9:#8BD3C8;
+  --sh:0 3px 0 rgba(0,0,0,.16),0 6px 16px rgba(0,0,0,.14);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--text);
+  font-family:var(--font-ui);font-size:15px;-webkit-font-smoothing:antialiased}
+body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.serif{font-family:var(--font-display)}
+button,input,select,textarea{font-family:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.hidden{display:none!important}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes toast-in{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* ── 页眉：账本封面 × 月度对账单 ── */
+.masthead{max-width:640px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px 0}
+.mast-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;min-height:44px}
+.brand{display:flex;align-items:center;gap:10px}
+.seal{width:34px;height:34px;border:1.5px solid var(--primary);border-radius:7px;color:var(--primary);
+  display:flex;align-items:center;justify-content:center;font-family:var(--font-display);
+  font-size:18px;font-weight:700;line-height:1;transform:rotate(-3deg)}
+.brand-txt{display:flex;flex-direction:column;gap:1px}
+.brand-txt b{font-size:16px;font-weight:700;letter-spacing:1px}
+.brand-txt small{font-size:9px;letter-spacing:1.6px;color:var(--sub);text-transform:uppercase}
+.mast-actions{display:flex;gap:7px}
+.icon-btn{width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);
+  color:var(--text);display:flex;align-items:center;justify-content:center;transition:background .15s}
+.icon-btn:active{background:var(--card-2)}
+.icon-btn svg{width:18px;height:18px}
+.statement{position:relative;background:var(--card);border:1px solid var(--line);
+  border-top:3px solid var(--primary);border-radius:4px 4px 14px 14px;padding:17px 18px 15px;box-shadow:var(--sh)}
+.statement::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:7px;
+  background:radial-gradient(circle at 6px 0,var(--paper) 5.5px,transparent 6px) repeat-x;
+  background-size:12px 7px}
+.stmt-top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.stmt-month{display:block;font-size:13px;font-weight:600;color:var(--text);letter-spacing:.4px}
+.stmt-kicker{display:block;font-size:9px;letter-spacing:1.4px;color:var(--sub);margin-top:3px;text-transform:uppercase}
+.stmt-bal{font-size:32px;font-weight:700;line-height:1.1;color:var(--primary);white-space:nowrap}
+.stmt-rule{border-top:1px dashed var(--line);margin:14px 0 12px}
+.stmt-foot{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stmt-cell{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--sub)}
+.stmt-cell b{margin-left:auto;font-size:14px;font-weight:700}
+.dot{width:7px;height:7px;border-radius:50%;flex:none}
+.exp-dot{background:var(--expense)} .inc-dot{background:var(--income)}
+.exp{color:var(--expense)} .inc{color:var(--income)}
+.budget-strip{margin-top:12px;padding-top:11px;border-top:1px solid var(--line-soft)}
+.budget-line{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--sub);gap:8px}
+.budget-line b{color:var(--text);font-weight:700}
+.budget-track{height:6px;background:var(--card-2);border-radius:3px;margin-top:8px;overflow:hidden}
+.budget-fill{height:100%;background:var(--primary);border-radius:3px;transition:width .3s ease}
+.budget-fill.over{background:var(--expense)}
+.budget-link{border:0;background:transparent;color:var(--primary);font-size:11.5px;padding:0;font-weight:600}
+
+/* ── 通用纸页 ── */
+main{padding:20px 16px 24px;max-width:640px;margin:0 auto;position:relative;z-index:2}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:18px;box-shadow:var(--sh);margin-bottom:14px;animation:rise .22s ease-out both}
+.sheet-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px;gap:8px}
+.sheet-title{display:flex;align-items:baseline;gap:8px}
+.sheet-title h2{margin:0;font-size:15px;font-weight:700;letter-spacing:.3px}
+.sheet-title .en{font-size:9px;letter-spacing:1.4px;color:var(--sub);text-transform:uppercase}
+.sheet-meta{font-size:12px;color:var(--sub)}
+.label{display:block;font-size:11.5px;color:var(--sub);margin:0 0 6px;font-weight:600;letter-spacing:.4px}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 11px;
+  font-size:15px;background:var(--card-2);color:var(--text);outline:none;transition:border-color .15s,background .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);background:var(--card)}
+input::placeholder,textarea::placeholder{color:var(--sub);opacity:.75}
+.btn{width:100%;border:1px solid var(--primary);border-radius:9px;padding:13px;font-size:15px;font-weight:600;
+  letter-spacing:.5px;color:var(--primary-ink);background:var(--primary);transition:transform .12s,opacity .15s}
+.btn:active{transform:scale(.99)}
+.btn-ghost{background:var(--card);color:var(--text);border-color:var(--line);font-weight:500}
+.btn-ghost:active{background:var(--card-2)}
+.btn-sm{width:auto;padding:7px 11px;font-size:12px;border-radius:7px;min-height:34px}
+.btn-row{display:flex;gap:9px;margin-top:14px}
+
+/* ── 记一笔 ── */
+.dir-tabs{display:flex;gap:22px;border-bottom:1px solid var(--line);margin-bottom:2px}
+.dir-tab{border:0;background:transparent;color:var(--sub);padding:2px 2px 11px;font-size:14px;font-weight:600;
+  position:relative;letter-spacing:.5px}
+.dir-tab.active{color:var(--text)}
+.dir-tab.active::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--primary)}
+.dir-tab.active.expense-tab::after{background:var(--expense)}
+.amount-area{display:flex;align-items:baseline;gap:8px;padding:20px 2px 14px;border-bottom:1px dashed var(--line)}
+.amount-cur{font-family:var(--font-display);font-size:24px;color:var(--sub)}
+#amount{font-family:var(--font-display);font-size:42px;font-weight:700;text-align:left;border:0;background:transparent;
+  padding:0;flex:1;min-width:0;color:var(--text);border-radius:0}
+#amount:focus{border:0;background:transparent}
+#amount::placeholder{color:var(--line);opacity:1}
+.amount-date{font-size:11px;color:var(--sub);white-space:nowrap;padding-bottom:6px}
+.field{margin-top:18px}
+.field-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.field-head .label{margin:0}
+.link-btn{border:0;background:transparent;color:var(--primary);font-size:11.5px;font-weight:600;padding:2px}
+.cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cat-item{border:1px solid transparent;background:transparent;border-radius:10px;padding:8px 2px 7px;
+  display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--sub);font-size:12px;
+  transition:background .15s,border-color .15s,color .15s;min-height:72px;justify-content:center}
+.cat-item .ico{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  background:var(--card-2);border:1px solid var(--line-soft);color:var(--cat-color);transition:all .15s}
+.cat-item .ico svg{width:18px;height:18px}
+.cat-item.active{border-color:var(--primary);background:var(--primary-soft);color:var(--primary);font-weight:700}
+.cat-item.active .ico{background:var(--cat-color);border-color:var(--cat-color);color:#fff}
+.pay-grid{display:flex;flex-wrap:wrap;gap:7px}
+.pay-item{border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:8px;
+  padding:0 11px;font-size:12.5px;display:flex;align-items:center;gap:5px;min-height:38px}
+.pay-item svg{width:14px;height:14px}
+.pay-item.active{border-color:var(--primary);background:var(--primary);color:var(--primary-ink);font-weight:600}
+.tag-pick{display:flex;flex-wrap:wrap;gap:6px}
+.tag-chip{border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:6px;
+  padding:0 10px;font-size:12px;min-height:32px}
+.tag-chip.active{border-color:var(--primary);background:var(--primary-soft);color:var(--primary);font-weight:600}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.save-btn{margin-top:20px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px}
+.save-btn svg{width:16px;height:16px}
+
+/* ── 组合查询：渐进式披露 ── */
+.preset-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.preset{border:1px solid var(--line);background:var(--card);color:var(--sub);padding:0 12px;
+  min-height:34px;border-radius:7px;font-size:12.5px}
+.preset.active{border-color:var(--primary);background:var(--primary);color:var(--primary-ink);font-weight:600}
+.search-row{display:flex;gap:8px}
+.search-box{position:relative;flex:1}
+.search-box svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--sub)}
+.search-box input{padding-left:32px}
+.toggle-btn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;
+  padding:0 12px;min-height:42px;font-size:12.5px;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.toggle-btn.active{border-color:var(--primary);color:var(--primary);background:var(--primary-soft)}
+.toggle-btn svg{width:13px;height:13px;transition:transform .18s}
+.toggle-btn.active svg{transform:rotate(180deg)}
+#filterMore{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.filter-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.chips-line{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--card-2);
+  color:var(--text);border-radius:6px;padding:4px 8px;font-size:11.5px}
+.chip button{border:0;background:transparent;color:var(--sub);padding:0 1px;font-size:14px;line-height:1}
+.ledger-bar{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:10px;
+  background:var(--card);margin-bottom:14px;overflow:hidden}
+.ledger-bar .cell{padding:11px 6px;text-align:center;position:relative}
+.ledger-bar .cell+.cell::before{content:"";position:absolute;left:0;top:20%;bottom:20%;width:1px;background:var(--line)}
+.ledger-bar .t{font-size:11px;color:var(--sub)}
+.ledger-bar .n{font-family:var(--font-display);font-size:16px;font-weight:700;margin-top:4px}
+.batch-bar{display:flex;align-items:center;gap:8px;background:var(--primary-soft);border:1px solid var(--line);
+  border-radius:9px;padding:8px 10px;margin-bottom:12px;font-size:12px}
+.batch-bar .sp{flex:1;color:var(--primary);font-weight:600}
+
+/* ── 明细列表 ── */
+.day-head{display:flex;align-items:baseline;justify-content:space-between;padding:13px 2px 8px;
+  border-bottom:1px solid var(--line);margin-top:4px}
+.day-head .d-left{display:flex;align-items:baseline;gap:7px}
+.day-num{font-family:var(--font-display);font-size:20px;font-weight:700;line-height:1}
+.day-meta{font-size:11px;color:var(--sub)}
+.day-sum{font-size:11.5px;color:var(--sub)}
+.rec{display:flex;align-items:center;gap:9px;padding:10px 2px;border-bottom:1px solid var(--line-soft)}
+.rec:last-child{border-bottom:0}
+.rec .check{width:22px;height:22px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);
+  color:transparent;flex:none;padding:0;font-size:13px;line-height:1}
+.rec .check.on{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+.rec .ico{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  background:var(--card-2);border:1px solid var(--line-soft);color:var(--cat-color);flex:none}
+.rec .ico svg{width:17px;height:17px}
+.rec .info{flex:1;min-width:0}
+.rec .t1{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec .t2{font-size:11px;color:var(--sub);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec .tag-mark{color:var(--primary);font-weight:600}
+.rec .amt{font-family:var(--font-display);font-size:15.5px;font-weight:700;white-space:nowrap}
+.rec .ops{display:flex;align-items:center;gap:1px}
+.rec .op{border:0;background:transparent;color:var(--sub);padding:6px 4px;line-height:1;opacity:.72}
+.rec .op svg{width:15px;height:15px;display:block}
+.empty{text-align:center;color:var(--sub);padding:28px 10px;font-size:13px}
+.empty svg{width:30px;height:30px;opacity:.45;margin-bottom:8px}
+
+/* ── 图表 ── */
+.chart-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.chart-scope{font-size:12px;color:var(--sub);line-height:1.5}
+.pill-btn{border:1px solid var(--line);background:var(--card-2);color:var(--primary);font-size:12px;
+  padding:7px 10px;border-radius:7px;font-weight:600;white-space:nowrap}
+svg.chart{display:block;width:100%;height:auto}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:12px;padding-top:12px;
+  border-top:1px dashed var(--line)}
+.legend .item{display:flex;align-items:center;gap:7px;font-size:12px;min-width:0}
+.legend .sw{width:8px;height:8px;border-radius:2px;flex:none}
+.legend .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.legend .vl{font-weight:700;font-variant-numeric:tabular-nums}
+.legend .pct{color:var(--sub);font-size:11px;width:34px;text-align:right}
+.chart-note{font-size:11.5px;color:var(--sub);margin-top:10px;padding-top:9px;border-top:1px dashed var(--line)}
+
+/* ── 设置与管理 ── */
+.setting-list{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:14px;background:var(--card)}
+.setting-item{width:100%;border:0;border-bottom:1px solid var(--line-soft);background:transparent;
+  padding:14px 15px;text-align:left;display:flex;align-items:center;gap:11px;color:var(--text);min-height:56px}
+.setting-item:last-child{border-bottom:0}
+.setting-item .si-ico{width:32px;height:32px;border-radius:8px;background:var(--card-2);border:1px solid var(--line-soft);
+  color:var(--primary);display:flex;align-items:center;justify-content:center;flex:none}
+.setting-item .si-ico svg{width:17px;height:17px}
+.setting-item .si-txt{flex:1}
+.setting-item .si-txt b{display:block;font-size:14px;font-weight:600}
+.setting-item .si-txt small{display:block;font-size:11px;color:var(--sub);margin-top:3px}
+.setting-item .si-arrow{color:var(--sub);font-size:17px}
+.mgr-sec{margin-bottom:16px}
+.mgr-sec:last-child{margin-bottom:0}
+.mgr-row{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.mgr-row .name{flex:1;font-size:13px;background:var(--card-2);border:1px solid var(--line-soft);
+  border-radius:7px;padding:8px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mgr-row .del{border:1px solid var(--line);background:var(--card);color:var(--expense);border-radius:7px;
+  min-width:34px;min-height:34px;font-size:16px;padding:0}
+.mgr-add{display:flex;gap:7px;margin-top:9px}
+.mgr-add input{flex:1;min-width:0}
+.help-box{font-size:12px;color:var(--sub);line-height:1.7;background:var(--card-2);
+  border:1px dashed var(--line);border-radius:9px;padding:12px}
+
+/* ── 底部导航 ── */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:var(--card);
+  border-top:1px solid var(--line);padding:4px 8px calc(4px + env(safe-area-inset-bottom))}
+nav button{flex:1;border:0;background:transparent;color:var(--sub);padding:7px 0 6px;font-size:11px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;min-height:54px}
+nav button svg{width:19px;height:19px}
+nav button.active{color:var(--primary);font-weight:700}
+nav button.active::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:20px;height:2px;background:var(--primary);border-radius:0 0 2px 2px}
+
+/* ── 弹窗与提示 ── */
+.mask{position:fixed;inset:0;background:rgba(20,24,20,.48);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;width:100%;
+  max-width:420px;max-height:88vh;overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.22)}
+.modal h3{margin:0 0 8px;font-size:16px;font-weight:700}
+.modal p{font-size:12.5px;color:var(--sub);line-height:1.6;margin:0 0 14px}
+.toast{position:fixed;left:50%;bottom:94px;background:var(--text);color:var(--card);
+  padding:10px 18px;border-radius:7px;font-size:13px;z-index:30;white-space:nowrap;
+  animation:toast-in .18s ease-out both}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ════════════════════════════════════════════════════
+   MIKO-STYLE CUTE SKIN · 黑白手绘 · 软萌动物 · 点阵手账
+   ════════════════════════════════════════════════════ */
+html,body{background-color:var(--paper);background-image:radial-gradient(var(--dot) 1px,transparent 1px);
+  background-size:14px 14px;background-attachment:fixed;color:var(--text);font-size:15px}
+body{padding-bottom:calc(102px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font-family:var(--font-ui)}
+.miko-art{display:block;line-height:0}
+.miko-art svg{display:block;width:100%;height:100%;overflow:visible}
+img.pk-head-img{display:block;width:100%;height:auto;max-height:100%;max-width:100%;object-fit:contain}
+.play-cats .miko-art img.pk-head-img{height:100%}
+/* 头像微动画：点头 + 眨眼（闭眼帧切换） */
+img.pk-head-img{transform-origin:50% 88%;animation:pk-nod 5.2s ease-in-out infinite;will-change:transform}
+.miko-art{overflow:visible}
+@keyframes pk-nod{
+  0%,62%,100%{transform:rotate(0deg) translateY(0)}
+  68%{transform:rotate(4.5deg) translateY(1px)}
+  74%{transform:rotate(-1deg) translateY(0)}
+  80%{transform:rotate(3.5deg) translateY(1px)}
+  86%{transform:rotate(0deg) translateY(0)}
+}
+@media (prefers-reduced-motion:reduce){img.pk-head-img{animation:none}}
+
+/* 顶部品牌栏 */
+.masthead{max-width:520px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 0}
+.mast-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;min-height:52px}
+.brand{display:flex;align-items:center;gap:0;flex:none}
+.miko-logo{font-family:var(--font-display);font-size:31px;font-weight:900;letter-spacing:-1.8px;line-height:1;color:var(--text)}
+.miko-logo .paw{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--text);margin-left:2px;margin-top:-12px;vertical-align:top}
+.goal-pill{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1.5px solid var(--line);
+  border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:700;white-space:nowrap;box-shadow:var(--sh)}
+.goal-pill .fire{font-size:15px;line-height:1}
+.goal-pill .num{font-size:16px;font-weight:900}
+.goal-pill .cap{color:var(--sub);font-weight:600}
+.avatar-btn{width:52px;height:52px;border-radius:50%;background:var(--card);border:1.5px solid var(--line);
+  padding:3px;flex:none;box-shadow:var(--sh);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.avatar-btn .miko-art{width:100%;height:100%}
+.mast-actions{display:none}
+
+/* 小猫对白气泡 */
+.talk-row{display:flex;align-items:flex-end;gap:8px;margin:2px 0 16px}
+.talk-cat{width:86px;height:86px;flex:none;margin-bottom:-3px;transform:rotate(-4deg)}
+.bubble{position:relative;flex:1;background:var(--card);border:2px solid var(--ink);border-radius:24px;
+  padding:13px 15px;font-size:14px;font-weight:700;line-height:1.55;color:var(--text);box-shadow:var(--sh)}
+.bubble::before{content:"";position:absolute;left:-10px;top:50%;width:16px;height:16px;margin-top:-8px;
+  background:var(--card);border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);
+  transform:rotate(45deg);border-radius:0 0 0 3px}
+.bubble small{display:block;font-size:11px;color:var(--sub);font-weight:500;margin-top:4px}
+
+/* 星期日期条 + 小圆点 */
+.week-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px}
+.week-day{border:0;background:transparent;color:var(--text);font-size:16px;font-weight:600;
+  height:38px;border-radius:999px;display:flex;align-items:center;justify-content:center;position:relative;line-height:1}
+.week-day small{position:absolute;bottom:1px;font-size:8px;color:var(--faint);font-weight:500}
+.week-day.on{background:var(--ink);color:var(--card);font-weight:800}
+.week-day.on small{color:rgba(255,255,255,.65)}
+.week-dots{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:16px;padding:0 12px}
+.week-dots i{width:5px;height:5px;border-radius:50%;background:#D5D5D5;justify-self:center}
+html.dark .week-dots i{background:#4A4A50}
+.week-dots i.on{background:var(--ink)}
+
+/* 通用卡片（替代旧 .sheet） */
+main{padding:0 16px 24px;max-width:520px;margin:0 auto;position:relative;z-index:2}
+.sheet,.statement,.miko-card{background:var(--card);border:1.5px solid var(--line);border-radius:28px;
+  padding:20px;box-shadow:var(--sh);margin-bottom:14px;animation:rise .22s ease-out both;position:relative}
+.statement{border-top:1.5px solid var(--line);padding:20px 20px 18px}
+.statement::after{content:none}
+.miko-card.blue{background:var(--blue);border-color:var(--blue-2)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:8px}
+.sheet-title{display:flex;align-items:center;gap:8px}
+.sheet-title h2{margin:0;font-size:21px;font-weight:900;letter-spacing:-.4px;color:var(--text)}
+.sheet-title .en{display:none}
+.sheet-meta{font-size:12px;color:var(--sub)}
+.label{display:block;font-size:12px;color:var(--sub);margin:0 0 7px;font-weight:600;letter-spacing:.2px}
+
+/* 胶囊体系 */
+.pill,.preset,.tag-chip,.toggle-btn,.pay-item,.pill-btn{background:var(--ink-soft);border:0;border-radius:999px;
+  color:var(--text);font-weight:700;font-size:12.5px;min-height:34px;padding:0 14px;display:inline-flex;
+  align-items:center;justify-content:center;gap:5px;white-space:nowrap;transition:transform .12s,background .15s}
+.pill:active,.preset:active,.pay-item:active{transform:scale(.96)}
+.pill.on,.preset.active,.pay-item.active,.tag-chip.active,.toggle-btn.active{background:var(--ink);color:var(--card)}
+.pill.blue{background:var(--blue-2);color:var(--blue-ink)}
+.pill.blue b{color:var(--blue-ink)}
+.pill.round-icon{width:38px;min-height:38px;padding:0;border-radius:50%;font-size:17px}
+.icon-btn{width:42px;height:42px;border-radius:50%;background:var(--card);border:1.5px solid var(--line);
+  color:var(--text);box-shadow:var(--sh);display:flex;align-items:center;justify-content:center}
+.icon-btn svg{width:18px;height:18px}
+.btn{width:100%;border:0;border-radius:999px;padding:14px;font-size:16px;font-weight:800;
+  letter-spacing:.6px;color:var(--card);background:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.btn:active{transform:scale(.985)}
+.btn-ghost{background:var(--ink-soft);color:var(--text);box-shadow:none}
+.btn-sm{width:auto;padding:7px 14px;font-size:12px;min-height:34px;font-weight:700}
+.btn-row{display:flex;gap:9px;margin-top:14px}
+.big-btn{width:100%;min-height:58px;border:0;border-radius:999px;background:var(--ink);color:var(--card);
+  font-size:19px;font-weight:900;letter-spacing:1px;display:flex;align-items:center;justify-content:center;gap:9px;
+  margin-top:18px;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+.big-btn svg{width:18px;height:18px}
+.big-btn:active{transform:translateY(2px)}
+
+/* 概览卡：数字 + 手绘胶囊进度条 */
+.overview-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.overview-num{font-size:38px;font-weight:900;line-height:1.05;letter-spacing:-1.2px}
+.overview-num small{font-size:17px;color:var(--sub);font-weight:700;letter-spacing:0;margin-left:3px}
+.progress-shell{height:22px;border:2px solid var(--ink);border-radius:999px;background:var(--card);
+  padding:3px;margin:14px 0 6px;overflow:hidden}
+.progress-fill{height:100%;background:var(--ink);border-radius:999px;transition:width .35s}
+.progress-fill.over{background:var(--expense)}
+.overview-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--sub);font-weight:600}
+.overview-foot b{color:var(--text);font-weight:900}
+.stmt-top,.stmt-rule,.stmt-foot,.stmt-bal,.stmt-month,.stmt-kicker{display:none}
+.budget-strip{margin-top:14px;padding-top:0;border:0}
+.budget-line{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--sub);gap:8px;font-weight:600}
+.budget-line b{color:var(--text);font-weight:900}
+.budget-track{height:16px;border:2px solid var(--ink);border-radius:999px;background:var(--card);
+  margin-top:8px;overflow:hidden;padding:2px}
+.budget-fill{height:100%;background:var(--ink);border-radius:999px;transition:width .3s ease}
+.budget-fill.over{background:var(--expense)}
+.budget-link{border:0;background:var(--blue-2);color:var(--blue-ink);font-size:11.5px;padding:5px 12px;
+  border-radius:999px;font-weight:800}
+.link-btn{border:0;background:transparent;color:var(--blue-ink);font-size:12px;font-weight:800;padding:2px}
+
+/* 记一笔：浅蓝主卡 + 三只小伙伴 */
+.play-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.play-head h2{margin:0;font-size:23px;font-weight:900;letter-spacing:-.5px}
+.play-cats{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;align-items:end;margin:2px 0 10px;padding:0 6px}
+.play-cats .miko-art{width:100%;height:96px;animation:wiggle 4.2s ease-in-out infinite}
+.play-cats .miko-art:nth-child(2){margin-top:-5px;animation-delay:-1.4s}
+.play-cats .miko-art:nth-child(3){animation-delay:-2.8s}
+.dir-tabs{display:flex;gap:8px;border:0;margin:14px 0 12px}
+.dir-tab{border:0;background:var(--card);color:var(--sub);padding:0 18px;min-height:36px;border-radius:999px;
+  font-size:13px;font-weight:800;position:relative}
+.dir-tab.active{background:var(--ink);color:var(--card)}
+.dir-tab.active::after{content:none}
+.amount-area{display:flex;align-items:baseline;gap:6px;padding:8px 4px 12px;border:0;border-bottom:2px dashed var(--line)}
+.amount-cur{font-size:26px;font-weight:900;color:var(--text)}
+#amount{font-size:44px;font-weight:900;text-align:left;border:0;background:transparent;padding:0;flex:1;min-width:0;
+  color:var(--text);border-radius:0;letter-spacing:-1px}
+#amount:focus{border:0;background:transparent}
+#amount::placeholder{color:var(--faint);opacity:1}
+.amount-date{font-size:11px;color:var(--sub);white-space:nowrap;padding-bottom:6px;font-weight:600}
+.field{margin-top:16px}
+.field-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.field-head .label{margin:0}
+.cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cat-item{border:2px solid transparent;background:var(--card);border-radius:20px;padding:7px 2px 8px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--text);font-size:11.5px;font-weight:700;
+  min-height:84px;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.02)}
+.cat-item .ico{width:54px;height:54px;background:transparent;border:0;display:flex;align-items:center;justify-content:center;color:var(--art-line)}
+.cat-item .ico svg{width:54px;height:54px}
+.cat-item.active{border-color:var(--ink);background:var(--card);transform:translateY(-2px)}
+.pay-grid{display:flex;flex-wrap:wrap;gap:7px}
+.pay-item svg{width:14px;height:14px}
+.tag-pick{display:flex;flex-wrap:wrap;gap:6px}
+.tag-chip{background:var(--card);border:1.5px solid var(--line);min-height:32px;padding:0 12px;font-size:12px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input,select,textarea{width:100%;border:1.5px solid var(--line);border-radius:16px;padding:11px 14px;
+  font-size:14px;background:var(--card);color:var(--text);outline:none;font-weight:600}
+input:focus,select:focus,textarea:focus{border-color:var(--ink)}
+input::placeholder,textarea::placeholder{color:var(--faint);font-weight:500}
+.save-btn{margin-top:0;min-height:52px}
+
+/* 组合查询 */
+.preset-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.search-row{display:flex;gap:8px}
+.search-box{position:relative;flex:1}
+.search-box svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--sub)}
+.search-box input{padding-left:38px;border-radius:999px}
+.toggle-btn{border:1.5px solid var(--line);background:var(--card);min-height:44px;padding:0 14px;border-radius:999px}
+.toggle-btn svg{width:13px;height:13px;transition:transform .18s}
+.toggle-btn.active svg{transform:rotate(180deg)}
+#filterMore{margin-top:14px;padding-top:14px;border-top:2px dashed var(--line);min-width:0}
+.filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.filter-grid>div{min-width:0}
+.filter-grid input,.filter-grid select{min-width:0;font-size:12.5px;padding:10px 8px}
+#btnResetFilter,#btnGoCharts{font-size:13.5px;letter-spacing:0;padding:12px 8px;white-space:nowrap}
+.chips-line{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:5px;background:var(--blue-2);color:var(--blue-ink);
+  border:0;border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:700}
+.chip button{border:0;background:transparent;color:var(--blue-ink);padding:0 1px;font-size:14px;line-height:1}
+.ledger-bar{display:grid;grid-template-columns:repeat(3,1fr);border:1.5px solid var(--line);border-radius:24px;
+  background:var(--card);margin-bottom:14px;overflow:hidden;box-shadow:var(--sh)}
+.ledger-bar .cell{padding:14px 6px;text-align:center;position:relative}
+.ledger-bar .cell+.cell::before{content:"";position:absolute;left:0;top:22%;bottom:22%;width:1px;background:var(--line)}
+.ledger-bar .t{font-size:11px;color:var(--sub);font-weight:700}
+.ledger-bar .n{font-size:17px;font-weight:900;margin-top:5px}
+.batch-bar{display:flex;align-items:center;gap:8px;background:var(--blue);border:1.5px solid var(--blue-2);
+  border-radius:999px;padding:8px 12px;margin-bottom:12px;font-size:12px}
+.batch-bar .sp{flex:1;color:var(--text);font-weight:800}
+.exp{color:var(--expense)!important}.inc{color:var(--income)!important}
+
+/* 明细列表 */
+.day-head{display:flex;align-items:baseline;justify-content:space-between;padding:14px 4px 8px;border:0;margin-top:2px}
+.day-num{font-size:22px;font-weight:900;line-height:1}
+.day-meta{font-size:11px;color:var(--sub);font-weight:600}
+.day-sum{font-size:11.5px;color:var(--sub);font-weight:700}
+.rec{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line-soft)}
+.rec:last-child{border-bottom:0}
+.rec .check{width:22px;height:22px;border:2px solid var(--line);border-radius:50%;background:var(--card);
+  color:transparent;flex:none;padding:0;font-size:12px;line-height:1}
+.rec .check.on{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.rec .ico{width:42px;height:42px;border-radius:14px;background:var(--card-2);border:0;display:flex;
+  align-items:center;justify-content:center;flex:none;overflow:hidden}
+.rec .ico svg{width:40px;height:40px}
+.rec .t1{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec .t2{font-size:11px;color:var(--sub);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec .tag-mark{color:var(--blue-ink);font-weight:700}
+.rec .amt{font-size:15px;font-weight:900;white-space:nowrap}
+.rec .op{border:0;background:transparent;color:var(--sub);padding:6px 3px;line-height:1;opacity:.75}
+.rec .op svg{width:15px;height:15px;display:block}
+.empty{text-align:center;color:var(--sub);padding:24px 10px 14px;font-size:13px;font-weight:600}
+.empty .miko-art{width:112px;height:112px;margin:0 auto 6px}
+.empty svg{width:100px;height:100px;opacity:1;margin-bottom:6px}
+
+/* 图表页 */
+.chart-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.chart-scope{font-size:12px;color:var(--sub);line-height:1.5;font-weight:600}
+.pill-btn{border:0;background:var(--blue-2);color:var(--blue-ink);font-size:12px;padding:0 14px;min-height:34px}
+.chart-range-row{display:flex;gap:6px;margin-bottom:12px}
+.range-btn{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--card-2);color:var(--text);
+  border-radius:999px;font-size:11.5px;font-weight:800;min-height:32px;padding:0 2px;white-space:nowrap;
+  transition:transform .12s,background .15s}
+.range-btn:active{transform:scale(.96)}
+.range-btn.active{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.chart-cat{width:70px;height:70px;flex:none}
+.chart-head-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.chart-head-row .sheet-head{margin-bottom:0;flex:1}
+/* 图表卡片标题：上方横排，插画靠右不挤压文字，窄屏/大字体也不竖排 */
+.chart-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;min-width:0}
+.chart-card-head .sheet-head{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;
+  gap:5px;margin-bottom:0}
+.chart-card-head .sheet-title{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;white-space:nowrap;min-width:0}
+.chart-card-head .sheet-title h2{margin:0;font-size:18px;font-weight:900;letter-spacing:-.3px;
+  color:var(--text);white-space:nowrap;flex:none}
+.chart-card-head .sheet-title .pill{flex:none;white-space:nowrap;font-size:11px;min-height:28px;padding:0 10px}
+.chart-card-head .sheet-meta{font-size:11px;white-space:nowrap;color:var(--sub);font-weight:600}
+.chart-card-head .chart-cat{width:46px;height:46px;flex:none}
+svg.chart{display:block;width:100%;height:auto}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:12px;padding-top:12px;border-top:2px dashed var(--line)}
+.legend .item{display:flex;align-items:center;gap:7px;font-size:12px;min-width:0}
+.legend .sw{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--art-line);flex:none}
+.legend .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.legend .vl{font-weight:900;font-variant-numeric:tabular-nums}
+.legend .pct{color:var(--sub);font-size:11px;width:34px;text-align:right}
+/* 多类别折线图例：短线 + 圆点，与折线样式一一对应 */
+.legend.line-legend{gap:8px 12px}
+.legend.line-legend .item{cursor:default}
+.legend.line-legend .sw{width:16px;height:3px;border-radius:2px;border:0;position:relative;flex:none}
+.legend.line-legend .sw::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;
+  border-radius:50%;background:inherit;border:1.5px solid var(--card);transform:translate(-50%,-50%)}
+.legend.line-legend .vl{font-size:11px;color:var(--sub)}
+.legend.line-legend .item{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;
+  border-radius:10px;padding:4px 6px;margin:-4px -6px;transition:opacity .15s,background .15s}
+.legend.line-legend .item:active{background:var(--card-2)}
+.legend.line-legend .item.off{opacity:.42}
+.legend.line-legend .item.off .sw{background:transparent!important;border-top:2px dashed var(--faint);height:0}
+.legend.line-legend .item.off .sw::after{display:none}
+.legend.line-legend .item.off .nm{text-decoration:line-through}
+.line-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.line-toolbar span{font-size:11px;color:var(--sub);font-weight:600}
+.line-reset{border:1.5px solid var(--blue-2);background:var(--blue-2);color:var(--blue-ink);
+  border-radius:999px;padding:0 12px;min-height:28px;font-size:11px;font-weight:800;white-space:nowrap;flex:none}
+.line-reset:active{transform:scale(.96)}
+.chart-note{font-size:11.5px;color:var(--sub);margin-top:10px;padding-top:9px;border-top:2px dashed var(--line);font-weight:600}
+
+/* 设置页：我的账本 × 打卡 × 贴纸册 */
+.profile{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 0 18px}
+.profile .avatar-lg{width:94px;height:94px;border-radius:26px;background:var(--card);border:1.5px solid var(--line);
+  padding:8px;margin-bottom:10px;box-shadow:var(--sh)}
+.profile .avatar-lg .miko-art{width:100%;height:100%}
+.profile h2{margin:0;font-size:22px;font-weight:900;letter-spacing:-.3px}
+.profile small{color:var(--sub);font-size:12px;margin-top:4px;font-weight:600}
+.stat-card{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.stat-card .big{font-size:34px;font-weight:900;letter-spacing:-1px;line-height:1.2}
+.stat-card .quote{font-size:13px;color:var(--sub);line-height:1.6;font-weight:700;max-width:130px}
+.check-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px 10px;justify-items:center;
+  background:var(--card-2);border-radius:18px;padding:14px 12px;width:158px;flex:none}
+.check-grid i{width:14px;height:14px;border-radius:50%;background:#E4E4E4;display:block}
+html.dark .check-grid i{background:#44444A}
+.check-grid i.on{background:var(--ink)}
+.mini-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.mini-card{background:var(--card);border:1.5px solid var(--line);border-radius:26px;padding:16px;
+  box-shadow:var(--sh);display:flex;flex-direction:column;min-height:178px}
+.mini-card .mt{font-size:11.5px;color:var(--sub);font-weight:700}
+.mini-card .mv{font-size:24px;font-weight:900;margin-top:4px;letter-spacing:-.5px}
+.mini-card .mart{width:78px;height:70px;margin:2px auto}
+.mini-card .mf{font-size:11.5px;color:var(--sub);font-weight:700;margin-top:auto}
+.sticker-book{background:linear-gradient(145deg,#F7F7F7 0%,#EFEFEF 35%,#FCFCFC 60%,#E9E9E9 100%);
+  border:1.5px solid var(--line);border-radius:28px;padding:16px 16px 18px;margin-bottom:14px;
+  position:relative;overflow:hidden;box-shadow:var(--sh)}
+html.dark .sticker-book{background:linear-gradient(145deg,#2B2B2F,#36363C 40%,#28282C 65%,#323238)}
+.sticker-book::before{content:"";position:absolute;inset:-40% -20%;pointer-events:none;
+  background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.55) 47%,transparent 55%)}
+.sticker-book .sb-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;position:relative}
+.sticker-book .sb-head b{font-size:15px;font-weight:900;color:var(--sub)}
+.sticker-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px 10px;position:relative}
+.sticker{background:var(--card);border-radius:50%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 8px rgba(0,0,0,.06);padding:8px;position:relative}
+.sticker.lock{background:rgba(255,255,255,.65);box-shadow:0 0 0 1px rgba(0,0,0,.04) inset,0 2px 6px rgba(0,0,0,.03)}
+html.dark .sticker.lock{background:rgba(255,255,255,.06)}
+.sticker .miko-art{width:100%;height:100%}
+.sticker.lock .miko-art{filter:grayscale(1) contrast(.9);opacity:.30}
+.sticker .lock-badge{position:absolute;right:1px;bottom:1px;width:19px;height:19px;border-radius:50%;
+  background:rgba(255,255,255,.92);box-shadow:0 1px 3px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center}
+.sticker .lock-badge svg{width:11px;height:11px;display:block}
+.sticker small{position:absolute;bottom:-15px;left:0;right:0;text-align:center;font-size:9px;color:var(--sub);font-weight:700}
+.setting-list{border:0;border-radius:0;overflow:visible;background:transparent;margin:0}
+.setting-item{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;
+  padding:14px 2px;text-align:left;display:flex;align-items:center;gap:12px;color:var(--text);min-height:56px}
+.setting-item:last-child{border-bottom:0}
+.setting-item .si-ico{width:42px;height:42px;border-radius:14px;background:var(--card-2);border:0;
+  color:var(--text);display:flex;align-items:center;justify-content:center;flex:none}
+.setting-item .si-ico svg{width:19px;height:19px}
+.setting-item .si-txt b{display:block;font-size:14px;font-weight:800}
+.setting-item .si-txt small{display:block;font-size:11px;color:var(--sub);margin-top:3px;font-weight:500}
+.setting-item .si-arrow{color:var(--faint);font-size:20px}
+.help-box{font-size:12px;color:var(--sub);line-height:1.7;background:var(--card-2);
+  border:1.5px dashed var(--line);border-radius:18px;padding:13px;font-weight:500}
+.mgr-row .name{background:var(--card-2);border:1.5px solid var(--line);border-radius:999px;padding:8px 14px}
+.mgr-row .del{border:0;background:var(--ink-soft);color:var(--text);border-radius:50%;min-width:34px;min-height:34px;font-size:16px}
+.mgr-add input{border-radius:999px}
+
+/* 底部悬浮胶囊导航 */
+nav{position:fixed;left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:6;
+  display:flex;background:var(--card);border:1.5px solid var(--line);border-radius:999px;
+  padding:6px;box-shadow:0 6px 24px rgba(0,0,0,.08);max-width:492px;margin:0 auto}
+nav button{flex:1;border:0;background:transparent;color:var(--sub);padding:8px 2px;font-size:11px;font-weight:700;
+  display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;min-height:48px;border-radius:999px}
+nav button svg{width:19px;height:19px}
+nav button.active{background:var(--ink);color:var(--card);font-weight:900}
+nav button.active::before{content:none}
+
+/* 弹窗与提示 */
+.mask{position:fixed;inset:0;background:rgba(20,20,22,.42);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px)}
+.modal{background:var(--card);border:2px solid var(--ink);border-radius:28px;padding:22px;width:100%;
+  max-width:420px;max-height:88vh;overflow:auto;box-shadow:0 16px 40px rgba(0,0,0,.16)}
+.modal h3{margin:0 0 8px;font-size:19px;font-weight:900}
+.modal p{font-size:12.5px;color:var(--sub);line-height:1.6;margin:0 0 14px}
+.toast{position:fixed;left:50%;bottom:100px;background:var(--ink);color:var(--card);
+  padding:11px 20px;border-radius:999px;font-size:13px;font-weight:700;z-index:30;white-space:nowrap;
+  animation:toast-in .18s ease-out both}
+@keyframes wiggle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+
+/* ════════════════════════════════════════════════════
+   PASTELKI 绘本动效 · 自然摆动 / 眨眼 / 弹跳 / 撒花
+   ════════════════════════════════════════════════════ */
+@keyframes head-nod{0%,100%{transform:rotate(0)}30%{transform:rotate(-4deg)}65%{transform:rotate(4deg)}}
+@keyframes tail-wag{0%,100%{transform:rotate(0)}50%{transform:rotate(10deg)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes pop-in{0%{transform:scale(.72);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes float-up{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(-130px) rotate(180deg);opacity:0}}
+@keyframes confetti-fall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(220px) rotate(540deg);opacity:0}}
+@keyframes sheet-in{from{opacity:0;transform:translateY(10px) scale(.995)}to{opacity:1;transform:none}}
+@keyframes bar-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes count-pulse{0%,100%{transform:scale(1)}40%{transform:scale(1.12)}}
+@keyframes tap-ring{0%{box-shadow:0 0 0 0 rgba(242,140,56,.45)}100%{box-shadow:0 0 0 14px rgba(242,140,56,0)}}
+.miko-art svg [id^="pk-head"]{transform-box:fill-box;transform-origin:50% 85%;animation:head-nod 5.5s ease-in-out infinite}
+.miko-art svg [id^="pk-tail"]{transform-box:fill-box;transform-origin:10% 90%;animation:tail-wag 2.8s ease-in-out infinite}
+.miko-art svg [id^="pk-eye-l"],.miko-art svg [id^="pk-eye-r"],.miko-art svg [id^="pk-head-face"]{transform-box:fill-box;transform-origin:center;animation:blink 6.2s ease-in-out infinite}
+.play-cats .miko-art:nth-child(2) svg [id^="pk-head"]{animation-delay:-1.7s}
+.play-cats .miko-art:nth-child(3) svg [id^="pk-head"]{animation-delay:-3.4s}
+.play-cats .miko-art{cursor:pointer;transition:transform .2s}
+.play-cats .miko-art:hover,.play-cats .miko-art.tapped{animation:bob .55s ease-in-out 2}
+.talk-cat{cursor:pointer}
+.talk-cat .miko-art{animation:bob 3.2s ease-in-out infinite}
+.talk-cat.tapped .miko-art{animation:pop-in .45s ease-out}
+.pop-in{animation:pop-in .34s cubic-bezier(.34,1.56,.64,1) both}
+.amount-focus .play-cats{transform:scale(1.05);transition:transform .25s}
+.cat-item{transition:transform .18s cubic-bezier(.34,1.56,.64,1),background .18s,border-color .18s}
+.cat-item:active{transform:scale(.92)}
+.cat-item.active .ico{animation:count-pulse .34s ease-out}
+.btn,.big-btn,.pill-btn,.preset,.pay-item,.tag-chip{transition:transform .14s cubic-bezier(.34,1.56,.64,1),background .15s,box-shadow .15s}
+.btn:active,.big-btn:active,.preset:active,.pay-item:active{transform:scale(.95)}
+.big-btn.saved{animation:count-pulse .42s ease-out}
+nav button{transition:transform .18s cubic-bezier(.34,1.56,.64,1),background .18s}
+nav button.active{animation:pop-in .28s ease-out}
+section:not(.hidden){animation:sheet-in .26s ease-out both}
+.check-grid i.on{animation:pop-in .32s cubic-bezier(.34,1.56,.64,1) both}
+.sticker{transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
+.sticker:not(.lock):hover{transform:rotate(-6deg) scale(1.08)}
+svg.chart path,svg.chart rect,svg.chart circle,svg.chart polyline{animation:pop-in .45s ease-out both}
+.budget-fill{transition:width .5s cubic-bezier(.34,1.4,.64,1)}
+/* 撒花 & 爱心漂浮层 */
+.fx-layer{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.fx-bit{position:absolute;font-size:16px;animation:confetti-fall .95s ease-in forwards}
+.fx-heart{position:absolute;font-size:20px;animation:float-up .9s ease-out forwards}
+/* 快捷金额 & 复记 & 洞察卡 */
+.quick-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.quick-amt{border:1.5px solid var(--line);background:var(--card-2);color:var(--text);border-radius:999px;
+  font-size:12px;font-weight:800;padding:5px 11px;min-height:30px}
+.quick-amt:active{transform:scale(.92)}
+.quick-amt.primary{background:var(--blue-2);color:var(--blue-ink);border-color:transparent}
+.insight-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px}
+.insight-card{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:12px 13px;box-shadow:var(--sh)}
+.insight-card .it{font-size:11px;color:var(--sub);font-weight:700}
+.insight-card .iv{font-size:17px;font-weight:900;margin-top:4px}
+.insight-card .is{font-size:10.5px;color:var(--sub);margin-top:2px}
+.insight-card.up{background:#FFF2E6}.insight-card.down{background:#EAF7ED}
+html.dark .insight-card.up{background:#4A3D33}html.dark .insight-card.down{background:#314538}
+.month-compare{margin-top:12px;padding-top:12px;border-top:2px dashed var(--line)}
+/* 分类插画选择 */
+.art-pick{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-height:220px;overflow:auto;padding:4px}
+.art-opt{border:2px solid var(--line);background:var(--card-2);border-radius:14px;padding:4px;display:flex;
+  flex-direction:column;align-items:center;gap:2px;font-size:9px;color:var(--sub);font-weight:700}
+.art-opt .miko-art{width:38px;height:38px}
+.art-opt.on{border-color:var(--c1);background:var(--blue);color:var(--text)}
+.mgr-row .pick-art{border:0;background:var(--blue);border-radius:12px;width:38px;height:38px;padding:3px;flex:none}
+.mgr-row .pick-art .miko-art{width:100%;height:100%}
+.toast{display:flex;align-items:center;gap:10px}
+.toast button{border:0;background:rgba(255,255,255,.22);color:inherit;border-radius:999px;
+  padding:3px 10px;font-size:12px;font-weight:800}
+.masthead{position:relative}
+.deco-flower{position:absolute;right:2px;top:66px;width:44px;height:44px;opacity:.9;pointer-events:none;z-index:0;
+  animation:bob 4.4s ease-in-out infinite}
+.talk-row,.week-strip,.week-dots,.statement{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="喵记账">
+<meta name="format-detection" content="telephone=no">
+<style id="ios-pwa-fix">
+  html,body{overscroll-behavior-y:contain;-webkit-text-size-adjust:100%;}
+  body{-webkit-tap-highlight-color:transparent;}
+  /* iOS 添加到主屏后没有浏览器工具栏，顶部留白交给 safe-area */
+  @media (display-mode:standalone){
+    .masthead{padding-top:calc(10px + env(safe-area-inset-top));}
+  }
+  input,textarea,select{font-size:16px;}  /* 防止 iOS 聚焦时自动放大 */
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="deco-flower" data-art="flower" aria-hidden="true"></div>
+  <div class="mast-top">
+    <div class="brand"><span class="miko-logo">喵记账<i class="paw" aria-hidden="true"></i></span></div>
+    <div class="goal-pill"><span class="fire" aria-hidden="true">🔥</span><span class="num" id="goalNum">0</span><span class="cap">存钱计划</span></div>
+    <button class="avatar-btn" id="btnAvatar" title="我的账本" aria-label="我的账本"><span class="miko-art" data-art="buzka-kota"></span></button>
+    <div class="mast-actions">
+      <button class="icon-btn" id="btnThemeBak" title="切换深浅主题" aria-label="切换深浅主题"></button>
+      <button class="icon-btn" id="btnBackup" title="备份与恢复" aria-label="备份与恢复"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></button>
+      <button class="icon-btn" id="btnSettings" title="账本设置" aria-label="账本设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21h-2.5v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1-1.8-1.8.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3v-2.5h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1 1.8-1.8.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6V3h2.5v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.8 1.8-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1H21v2.5h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button>
+    </div>
+  </div>
+  <div class="talk-row">
+    <div class="talk-cat" data-art="buzka-krolika"></div>
+    <div class="bubble"><span id="bubbleText">今天也要好好记账哦～</span><small id="bubbleSub">点下面的小伙伴，三秒记一笔</small></div>
+  </div>
+  <div class="week-strip" id="weekStrip"></div>
+  <div class="week-dots" id="weekDots"></div>
+  <div class="statement">
+    <div class="overview-top">
+      <div>
+        <div class="overview-num num" id="heroAmount">¥0.00</div>
+        <div class="overview-foot" style="margin-top:2px"><span id="heroLabel">本月结余</span></div>
+      </div>
+      <span class="pill blue">今日 <b class="num" id="heroToday">¥0.00</b></span>
+    </div>
+    <div class="budget-strip" id="budgetStrip"></div>
+    <div class="overview-foot" style="margin-top:10px">
+      <span>支出 <b class="num exp" id="heroExp">¥0.00</b></span>
+      <span>收入 <b class="num inc" id="heroInc">¥0.00</b></span>
+      <button class="icon-btn" id="btnTheme" title="切换日夜主题" aria-label="切换日夜主题" style="width:32px;height:32px;border:0;box-shadow:none"></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="tab-add">
+    <div class="sheet blue">
+      <div class="play-head"><h2>记一笔</h2><span class="pill blue">每日 <b>绘本手账</b></span><button class="pill round-icon" id="btnQuickMore" title="更多设置" aria-label="更多设置">···</button></div>
+      <div class="play-cats" id="playCats" data-art-group="play"></div>
+      <div class="dir-tabs" id="dirSeg">
+        <button class="dir-tab active expense-tab" id="dirExpense">支出</button>
+        <button class="dir-tab" id="dirIncome">收入</button>
+      </div>
+      <div class="amount-area">
+        <span class="amount-cur">¥</span>
+        <input id="amount" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" aria-label="金额">
+        <span class="amount-date" id="amountDate"></span>
+      </div>
+      <div class="quick-row" id="quickRow">
+        <button type="button" class="quick-amt" data-amt="10">¥10</button>
+        <button type="button" class="quick-amt" data-amt="20">¥20</button>
+        <button type="button" class="quick-amt" data-amt="50">¥50</button>
+        <button type="button" class="quick-amt" data-amt="100">¥100</button>
+        <button type="button" class="quick-amt primary" id="btnRepeat">↻ 复记上一笔</button>
+      </div>
+      <div class="field"><span class="label">类别</span><div class="cat-grid" id="catChips"></div></div>
+      <div class="field"><span class="label">支付方式</span><div class="pay-grid" id="payChips"></div></div>
+      <div class="field">
+        <div class="field-head"><span class="label">标签（可多选）</span><button class="link-btn" id="btnManageTags">管理</button></div>
+        <div class="tag-pick" id="tagChips"></div>
+      </div>
+      <div class="row2 field">
+        <div><span class="label">日期</span><input id="date" type="date"></div>
+        <div><span class="label">备注</span><input id="note" type="text" placeholder="选填，如：午饭"></div>
+      </div>
+      <button class="btn btn-ghost btn-sm hidden" id="btnCancelEdit" style="margin-top:14px">取消编辑</button>
+      <button class="big-btn" id="btnSave">▶ 记下这一笔</button>
+    </div>
+  </section>
+
+  <section id="tab-list" class="hidden">
+    <div class="sheet">
+      <div class="chart-head-row"><div class="chart-cat" data-art="buzka-psa"></div>
+        <div class="sheet-head"><div class="sheet-title"><h2>翻翻账本</h2><span class="en">Filter</span></div><span class="sheet-meta" id="filterCount">—</span></div></div>
+      <div class="preset-row" id="presets">
+        <button class="preset" data-preset="today">今日</button>
+        <button class="preset" data-preset="week">本周</button>
+        <button class="preset" data-preset="month">本月</button>
+        <button class="preset" data-preset="3month">近 3 月</button>
+        <button class="preset" data-preset="year">今年</button>
+        <button class="preset" data-preset="all">全部</button>
+      </div>
+      <div class="search-row">
+        <div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="fKey" type="text" placeholder="搜索备注 / 类别 / 支付方式"></div>
+        <button class="toggle-btn" id="btnFilterToggle">更多 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+      </div>
+      <div id="filterMore" class="hidden">
+        <div class="filter-grid">
+          <div><span class="label">开始日期</span><input id="fStart" type="date"></div>
+          <div><span class="label">结束日期</span><input id="fEnd" type="date"></div>
+          <div><span class="label">支付方式</span><select id="fPay"></select></div>
+          <div><span class="label">类别</span><select id="fCat"></select></div>
+          <div><span class="label">收支方向</span><select id="fDir"><option value="">全部</option><option value="expense">支出</option><option value="income">收入</option></select></div>
+          <div><span class="label">标签</span><select id="fTag"></select></div>
+          <div><span class="label">金额下限（元）</span><input id="fMin" type="text" inputmode="decimal" placeholder="不限"></div>
+          <div><span class="label">金额上限（元）</span><input id="fMax" type="text" inputmode="decimal" placeholder="不限"></div>
+          <div><span class="label">排序</span><select id="fSort"><option value="date_desc">日期 · 新到旧</option><option value="date_asc">日期 · 旧到新</option><option value="amount_desc">金额 · 高到低</option><option value="amount_asc">金额 · 低到高</option></select></div>
+        </div>
+      </div>
+      <div class="chips-line" id="activeChips"></div>
+      <div class="btn-row"><button class="btn btn-ghost" id="btnResetFilter">清空条件</button><button class="btn" id="btnGoCharts">查看对应图表</button></div>
+    </div>
+    <div class="insight-grid" id="insightGrid"></div>
+    <div class="ledger-bar">
+      <div class="cell"><div class="t">支出</div><div class="n exp num" id="sumExp">¥0.00</div></div>
+      <div class="cell"><div class="t">收入</div><div class="n inc num" id="sumInc">¥0.00</div></div>
+      <div class="cell"><div class="t">结余</div><div class="n num" id="sumNet">¥0.00</div></div>
+    </div>
+    <div class="batch-bar hidden" id="batchBar">
+      <button class="btn btn-ghost btn-sm" id="btnBatchAll">全选</button>
+      <span class="sp" id="batchCount">已选 0 笔</span>
+      <button class="btn btn-sm" id="btnBatchDel">删除</button>
+      <button class="btn btn-ghost btn-sm" id="btnBatchExit">退出</button>
+    </div>
+    <div class="sheet" style="padding:12px 16px 6px;margin-bottom:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:15px;font-weight:900">消费明细</span>
+        <button class="pill" id="btnBatch">批量管理</button>
+      </div>
+    </div>
+    <div class="sheet" id="listCard" style="padding:6px 16px 10px"></div>
+  </section>
+
+  <section id="tab-charts" class="hidden">
+    <div class="sheet">
+      <div class="chart-top"><span class="chart-scope" id="chartScope">当前筛选：—</span><button class="pill-btn" id="btnEditFilter">修改条件</button></div>
+      <div class="chart-range-row" id="chartRangeRow">
+        <button type="button" class="range-btn" data-range="today">今日</button>
+        <button type="button" class="range-btn" data-range="week">本周</button>
+        <button type="button" class="range-btn" data-range="month">本月</button>
+        <button type="button" class="range-btn" data-range="year">本年</button>
+        <button type="button" class="range-btn" data-range="all">全部</button>
+      </div>
+      <div class="dir-tabs" id="chartDirSeg">
+        <button class="dir-tab active expense-tab" data-cdir="expense">按支出统计</button>
+        <button class="dir-tab" data-cdir="income">按收入统计</button>
+      </div>
+    </div>
+    <div class="sheet">
+      <div class="chart-card-head">
+        <div class="sheet-head"><div class="sheet-title"><h2>类别占比</h2><span class="pill blue">01 · 饼图</span></div><span class="sheet-meta" id="pieTotal">—</span></div>
+        <div class="chart-cat" data-art="buzka-kota"></div>
+      </div>
+      <div id="pieWrap"></div>
+    </div>
+    <div class="sheet">
+      <div class="chart-card-head">
+        <div class="sheet-head"><div class="sheet-title"><h2>支付方式对比</h2><span class="pill blue">02 · 条形图</span></div><span class="sheet-meta">按金额降序</span></div>
+        <div class="chart-cat" data-art="buzka-chomika"></div>
+      </div>
+      <div id="barWrap"></div>
+    </div>
+    <div class="sheet">
+      <div class="chart-card-head">
+        <div class="sheet-head"><div class="sheet-title"><h2>消费趋势</h2><span class="pill blue">03 · 折线图</span></div><span class="sheet-meta" id="lineUnit">按日</span></div>
+        <div class="chart-cat" data-art="buzka-foki"></div>
+      </div>
+      <div id="lineWrap"></div>
+    </div>
+    <div class="sheet">
+      <div class="chart-card-head">
+        <div class="sheet-head"><div class="sheet-title"><h2>近 6 月对比</h2><span class="pill blue">04 · 月度</span></div><span class="sheet-meta" id="monthCmpMeta">—</span></div>
+        <div class="chart-cat" data-art="buzka-misia"></div>
+      </div>
+      <div id="monthCmpWrap"></div>
+    </div>
+  </section>
+
+  <section id="tab-settings" class="hidden">
+    <div class="sheet">
+      <div class="profile">
+        <div class="avatar-lg" data-art="buzka-kota"></div>
+        <h2>小橘猫 · 我的账本</h2>
+        <small>只存在这台手机，安安静静替你记着</small>
+      </div>
+      <div class="stat-card">
+        <div><div class="mt" style="font-size:11.5px;color:var(--sub);font-weight:700">累计记账 <span id="profileMonth" style="float:right;margin-left:8px">2026年12月</span></div>
+          <div class="big" id="profileDays">0 天</div>
+          <div class="quote" id="profileQuote">“您还完全没开始呢”</div></div>
+        <div class="check-grid" id="checkGrid"></div>
+      </div>
+    </div>
+    <div class="mini-row">
+      <div class="mini-card"><div class="mt">累计支出</div><div class="mv num exp" id="statExp">¥0.00</div>
+        <div class="mart" data-art="buzka-chomika"></div><div class="mf">快去记下第一笔吧</div></div>
+      <div class="mini-card"><div class="mt">累计收入</div><div class="mv num inc" id="statInc">¥0.00</div>
+        <div class="mart" data-art="balon-z-usmiechem"></div><div class="mf">解锁你的攒钱成就</div></div>
+    </div>
+    <div class="sticker-book">
+      <div class="sb-head"><b>贴纸册</b><span class="pill" id="stickerCount">0 / 6</span></div>
+      <div class="sticker-grid" id="stickerGrid"></div>
+    </div>
+    <div class="sheet">
+      <div class="sheet-head"><div class="sheet-title"><h2>账本设置</h2><span class="pill blue">Settings</span></div><span class="sheet-meta">仅保存在本机</span></div>
+      <div class="setting-list">
+        <button class="setting-item" id="setBudget"><span class="si-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="si-txt"><b>月度预算</b><small id="setBudgetSub">未设置</small></span><span class="si-arrow">›</span></button>
+        <button class="setting-item" id="setManage"><span class="si-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16M9 5v4m6 2v4"/></svg></span><span class="si-txt"><b>分类与支付方式</b><small id="setManageSub">自定义常用类别</small></span><span class="si-arrow">›</span></button>
+        <button class="setting-item" id="setTags"><span class="si-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l9 9-8 8-9-9Z"/><circle cx="7.5" cy="8.5" r="1"/></svg></span><span class="si-txt"><b>标签管理</b><small id="setTagsSub">0 个标签</small></span><span class="si-arrow">›</span></button>
+        <button class="setting-item" id="setRecurring"><span class="si-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></svg></span><span class="si-txt"><b>周期账单</b><small id="setRecurringSub">房租、工资、订阅等</small></span><span class="si-arrow">›</span></button>
+        <button class="setting-item" id="setBackup"><span class="si-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span><span class="si-txt"><b>备份与恢复</b><small>导出到 Download / CSV 导入</small></span><span class="si-arrow">›</span></button>
+        <button class="setting-item" id="setWidget"><span class="si-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span><span class="si-txt"><b>桌面小组件</b><small>不打开 App 也能一键记一笔</small></span><span class="si-arrow">›</span></button>
+      </div>
+      <div class="help-box">数据只存在这台手机，不联网、不登录。换机或清理数据前，请先在「备份与恢复」导出 CSV 或 JSON 到 Download 目录。</div>
+    </div>
+  </section>
+</main>
+
+<nav aria-label="主导航">
+  <button class="active" data-tab="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5c-1-3-4-3-5-1 0 1.5 1 2.5 2 3"/><path d="M12 5c1-3 4-3 5-1 0 1.5-1 2.5-2 3"/><path d="M5 12a7 7 0 1 1 14 0c0 4.5-3 8-7 8s-7-3.5-7-8Z"/><path d="M9 12h.01M15 12h.01M10.5 15c.8.8 2.2.8 3 0"/></svg><span>记一笔</span></button>
+  <button data-tab="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>账本</span></button>
+  <button data-tab="charts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19a8 8 0 1 1 16 0"/><path d="M12 19V9l5-2"/></svg><span>图表</span></button>
+  <button data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20c0-3 2-4 6-4s6 1 6 4"/><circle cx="12" cy="10" r="5"/><path d="M9 9h.01M15 9h.01"/></svg><span>我的</span></button>
+</nav>
+
+<div id="modalRoot"></div><div id="toastRoot"></div><div class="fx-layer" id="fxLayer"></div>
+
+<script>
+(function(){
+  var K_REC='ledger.records.v1',K_CAT='ledger.categories.v1',K_PAY='ledger.payments.v1',K_CATART='ledger.catart.v1',
+      K_THEME='ledger.theme.v1',K_BUDGET='ledger.budget.v1',K_TAGS='ledger.tags.v1',
+      K_RECUR='ledger.recurring.v1',K_SORT='ledger.sort.v1';
+  /* ─── Pastelki 儿童绘本插画库（MIT · tobob/pastelki-assets · svg/buzki 头像）───
+     动物只保留头部原稿，不含四肢；pk-head / pk-eye / pk-mouth 分组沿用原稿 id */
+  var ART={"cake":"<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"8\" y=\"84\" width=\"84\" height=\"8\" rx=\"4\" fill=\"#FAF7F0\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M16 48 L16 80 C16 84 20 86 24 86 L76 86 C80 86 84 84 84 80 L84 48 Z\" fill=\"#F7BED1\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M14 46 C14 36 30 32 50 32 C70 32 86 36 86 46 L86 56 C86 62 78 62 78 56 L78 54 C78 66 66 66 66 56 C66 62 56 62 56 56 C56 70 42 70 42 58 C42 62 32 62 32 56 C32 64 20 64 20 56 C20 60 14 60 14 54 Z\" fill=\"#F29BB8\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path id=\"cake-pk-shine-1\" d=\"M24 42 C30 38 38 37 44 37\" fill=\"none\" stroke=\"#F9CDDC\" stroke-width=\"4\" stroke-linecap=\"round\" /><path d=\"M16 76 H84\" fill=\"none\" stroke=\"#F3A5BF\" stroke-width=\"4\" /><path d=\"M52 22 C54 14 60 10 64 10\" stroke=\"#4B4453\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\" /><circle cx=\"50\" cy=\"24\" r=\"8\" fill=\"#E5534B\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><circle id=\"cake-pk-shine-2\" cx=\"47\" cy=\"21\" r=\"2\" fill=\"#F2A9A5\" /></svg>","lody-w-rozku":"<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke=\"#4B4453\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M29 54 L71 54 L50 92 Z\" fill=\"#E8B56E\" stroke-width=\"4\" /><path d=\"M36 62 L56 78 M64 62 L44 78 M50 58 L50 60\" fill=\"none\" stroke=\"#C48E48\" stroke-width=\"3\" /><circle cx=\"50\" cy=\"29\" r=\"17\" fill=\"#FAF7F0\" stroke-width=\"4\" /><path d=\"M22 46 C14 34 24 26 34 30 C42 33 58 33 66 30 C76 26 86 34 78 46 C80 56 70 60 64 56 C60 62 52 62 50 56 C46 62 38 62 36 56 C30 60 20 56 22 46 Z\" fill=\"#F29BB8\" stroke-width=\"4\" /></g><path d=\"M27 43 C26 39 29 36 33 37\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"4\" stroke-linecap=\"round\" opacity=\"0.5\" /><circle cx=\"50\" cy=\"14\" r=\"6\" fill=\"#E5534B\" stroke=\"#4B4453\" stroke-width=\"3\" /><circle cx=\"48\" cy=\"12\" r=\"1.5\" fill=\"#FFFFFF\" opacity=\"0.7\" /><path d=\"M50 8 C50 6 52 5 55 5\" fill=\"none\" stroke=\"#4B4453\" stroke-width=\"3\" stroke-linecap=\"round\" /></svg>","strawberry":"<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M50 94 C32 88 16 70 16 52 C16 40 26 33 38 34 C44 34 47 36 50 36 C53 36 56 34 62 34 C74 33 84 40 84 52 C84 70 68 88 50 94 Z\" fill=\"#E5534B\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path id=\"strawberry-pk-shine-1\" d=\"M24 50 C24 44 28 40 34 40\" fill=\"none\" stroke=\"#EE8F8A\" stroke-width=\"4\" stroke-linecap=\"round\" /><ellipse cx=\"36\" cy=\"48\" rx=\"1.6\" ry=\"2.4\" fill=\"#F6C945\" /><ellipse cx=\"50\" cy=\"44\" rx=\"1.6\" ry=\"2.4\" fill=\"#F6C945\" /><ellipse cx=\"64\" cy=\"48\" rx=\"1.6\" ry=\"2.4\" fill=\"#F6C945\" /><ellipse cx=\"30\" cy=\"60\" rx=\"1.6\" ry=\"2.4\" fill=\"#F6C945\" /><ellipse cx=\"70\" cy=\"60\" rx=\"1.6\" ry=\"2.4\" fill=\"#F6C945\" /><ellipse cx=\"42\" cy=\"72\" rx=\"1.6\" ry=\"2.4\" fill=\"#F6C945\" /><ellipse cx=\"58\" cy=\"72\" rx=\"1.6\" ry=\"2.4\" fill=\"#F6C945\" /><ellipse cx=\"50\" cy=\"84\" rx=\"1.6\" ry=\"2.4\" fill=\"#F6C945\" /><path d=\"M50 36 L36 30 L42 24 L34 16 L46 18 L50 8 L54 18 L66 16 L58 24 L64 30 Z\" fill=\"#5BB36A\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>","teddy":"<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><ellipse cx=\"24\" cy=\"66\" rx=\"9\" ry=\"12\" fill=\"#9A6B4A\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"rotate(30 24 66)\" /><ellipse cx=\"76\" cy=\"66\" rx=\"9\" ry=\"12\" fill=\"#9A6B4A\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"rotate(-30 76 66)\" /><ellipse cx=\"34\" cy=\"88\" rx=\"11\" ry=\"8\" fill=\"#9A6B4A\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><ellipse cx=\"66\" cy=\"88\" rx=\"11\" ry=\"8\" fill=\"#9A6B4A\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><ellipse cx=\"50\" cy=\"72\" rx=\"22\" ry=\"20\" fill=\"#9A6B4A\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><ellipse cx=\"50\" cy=\"75\" rx=\"12\" ry=\"11\" fill=\"#C7AE9B\" /><circle cx=\"26\" cy=\"18\" r=\"10\" fill=\"#9A6B4A\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><circle cx=\"74\" cy=\"18\" r=\"10\" fill=\"#9A6B4A\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><circle cx=\"26\" cy=\"18\" r=\"4.5\" fill=\"#C7AE9B\" /><circle cx=\"74\" cy=\"18\" r=\"4.5\" fill=\"#C7AE9B\" /><circle cx=\"50\" cy=\"37\" r=\"27\" fill=\"#9A6B4A\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path id=\"teddy-pk-shine-1\" d=\"M30 28 C33 21 38 17 44 15\" fill=\"none\" stroke=\"#BD9F89\" stroke-width=\"4\" stroke-linecap=\"round\" /><ellipse cx=\"36\" cy=\"47\" rx=\"4\" ry=\"2.8\" fill=\"#F4A3B4\" opacity=\"0.7\" /><ellipse cx=\"64\" cy=\"47\" rx=\"4\" ry=\"2.8\" fill=\"#F4A3B4\" opacity=\"0.7\" /><ellipse cx=\"50\" cy=\"47\" rx=\"12\" ry=\"8.5\" fill=\"#C7AE9B\" /><ellipse cx=\"50\" cy=\"43\" rx=\"3.8\" ry=\"2.8\" fill=\"#4B4453\" /><path d=\"M46.5 48 Q50 52 53.5 48\" stroke=\"#4B4453\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\" /><circle cx=\"40\" cy=\"35\" r=\"4\" fill=\"#4B4453\" /><circle cx=\"60\" cy=\"35\" r=\"4\" fill=\"#4B4453\" /><circle cx=\"41.4\" cy=\"33.6\" r=\"1.28\" fill=\"#FFFFFF\" /><circle cx=\"61.4\" cy=\"33.6\" r=\"1.28\" fill=\"#FFFFFF\" /></svg>","balloon":"<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M50 72 C46 78 56 82 50 88 C46 92 52 94 52 96\" stroke=\"#4B4453\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\" /><path d=\"M50 70 C30 66 18 50 18 34 C18 18 32 6 50 6 C68 6 82 18 82 34 C82 50 70 66 50 70 Z\" fill=\"#E5534B\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M45 76 L50 69 L55 76 Z\" fill=\"#E5534B\" stroke=\"#4B4453\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path id=\"balloon-pk-shine-1\" d=\"M32 24 C34 18 40 14 46 14\" fill=\"none\" stroke=\"#F1A09C\" stroke-width=\"5\" stroke-linecap=\"round\" /></svg>","kite":"<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M58 64 C54 72 62 76 56 82 C50 88 44 88 40 92\" stroke=\"#4B4453\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\" /><path d=\"M58 73 L49 67 L49 79 Z M58 73 L67 67 L67 79 Z\" fill=\"#4A90D9\" stroke=\"#4B4453\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M48 87 L39 81 L39 93 Z M48 87 L57 81 L57 93 Z\" fill=\"#F6C945\" stroke=\"#4B4453\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M58 6 L86 34 L58 64 L30 34 Z\" fill=\"#F28C38\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M58 6 L58 64 M30 34 L86 34\" stroke=\"#B6692A\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\" /><path d=\"M56 12 L36 35\" fill=\"none\" stroke=\"#F7BA88\" stroke-width=\"4\" stroke-linecap=\"round\" /><path d=\"M58 6 L86 34 L58 64 L30 34 Z\" fill=\"none\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></svg>","star":"<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M50.0 10.0 L62.3 37.0 L91.8 40.4 L70.0 60.5 L75.9 89.6 L50.0 75.0 L24.1 89.6 L30.0 60.5 L8.2 40.4 L37.7 37.0 Z\" fill=\"#F6C945\" stroke=\"#4B4453\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M44 26 L40 36\" stroke=\"#FBE4A2\" stroke-width=\"4\" stroke-linecap=\"round\" /><ellipse cx=\"38.1\" cy=\"58.2\" rx=\"3.6\" ry=\"2.52\" fill=\"#F4A3B4\" opacity=\"0.7\" /><ellipse cx=\"61.9\" cy=\"58.2\" rx=\"3.6\" ry=\"2.52\" fill=\"#F4A3B4\" opacity=\"0.7\" /><circle cx=\"43\" cy=\"54\" r=\"3.2\" fill=\"#4B4453\" /><circle cx=\"57\" cy=\"54\" r=\"3.2\" fill=\"#4B4453\" /><circle cx=\"44.12\" cy=\"52.88\" r=\"1.024\" fill=\"#FFFFFF\" /><circle cx=\"58.12\" cy=\"52.88\" r=\"1.024\" fill=\"#FFFFFF\" /><path d=\"M46 61 Q50 65.8 54 61\" stroke=\"#4B4453\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\" /></svg>","rainbow":"<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M26 68 A24 24 0 0 1 74 68\" fill=\"none\" stroke=\"#4B4453\" stroke-width=\"38\" /><path d=\"M14 68 A36 36 0 0 1 86 68\" fill=\"none\" stroke=\"#E5534B\" stroke-width=\"10.6\" /><path d=\"M22 68 A28 28 0 0 1 78 68\" fill=\"none\" stroke=\"#F28C38\" stroke-width=\"6.6\" /><path d=\"M28 68 A22 22 0 0 1 72 68\" fill=\"none\" stroke=\"#F6C945\" stroke-width=\"6.6\" /><path d=\"M34 68 A16 16 0 0 1 66 68\" fill=\"none\" stroke=\"#5BB36A\" stroke-width=\"6.6\" /><path d=\"M40 68 A10 10 0 0 1 60 68\" fill=\"none\" stroke=\"#4A90D9\" stroke-width=\"6.6\" /><path d=\"M9 68 A41 41 0 0 1 91 68 L81 68 A31 31 0 0 0 19 68 Z\" fill=\"#E5534B\" /><path d=\"M5 82 C0 82 0 72 7 71 C8 63 18 61 21 67 C28 63 37 68 34 74 C40 75 39 82 34 82 Z\" fill=\"#FAF7F0\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linejoin=\"round\" /><path d=\"M65 82 C60 82 60 72 67 71 C68 63 78 61 81 67 C88 63 97 68 94 74 C100 75 99 82 94 82 Z\" fill=\"#FAF7F0\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linejoin=\"round\" /></svg>","planeta":"<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><g transform=\"rotate(-14 50 50)\"><ellipse cx=\"50\" cy=\"50\" rx=\"43\" ry=\"13\" fill=\"none\" stroke=\"#4B4453\" stroke-width=\"11\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><ellipse cx=\"50\" cy=\"50\" rx=\"43\" ry=\"13\" fill=\"none\" stroke=\"#F6C945\" stroke-width=\"4\" /></g><circle cx=\"50\" cy=\"50\" r=\"27\" fill=\"#F28C38\" stroke=\"#4B4453\" stroke-width=\"4\" /><path id=\"planeta-pk-shine-1\" d=\"M30 33 Q35 27 43 25\" fill=\"none\" stroke=\"#F7BA88\" stroke-width=\"5\" stroke-linecap=\"round\" /><g transform=\"rotate(-14 50 50)\"><path d=\"M7 50 A43 13 0 0 0 93 50\" fill=\"none\" stroke=\"#4B4453\" stroke-width=\"11\" stroke-linejoin=\"round\" /><path d=\"M7 50 A43 13 0 0 0 93 50\" fill=\"none\" stroke=\"#F6C945\" stroke-width=\"4\" /></g><circle cx=\"41\" cy=\"42\" r=\"4.2\" fill=\"#4B4453\" /><circle cx=\"59\" cy=\"42\" r=\"4.2\" fill=\"#4B4453\" /><circle cx=\"42.5\" cy=\"40.5\" r=\"1.4\" fill=\"#FFFFFF\" /><circle cx=\"60.5\" cy=\"40.5\" r=\"1.4\" fill=\"#FFFFFF\" /><ellipse cx=\"34\" cy=\"49\" rx=\"3.6\" ry=\"2.5\" fill=\"#F4A3B4\" opacity=\"0.7\" /><ellipse cx=\"66\" cy=\"49\" rx=\"3.6\" ry=\"2.5\" fill=\"#F4A3B4\" opacity=\"0.7\" /><path d=\"M46 49 Q50 53.8 54 49\" fill=\"none\" stroke=\"#4B4453\" stroke-width=\"3\" stroke-linecap=\"round\" /></svg>","rozgwiazda":"<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M46.5 18.3Q50.0 10.0 53.5 18.3L58.8 30.9Q61.8 37.8 69.3 38.5L82.8 39.6Q91.8 40.4 85.0 46.3L74.7 55.2Q69.0 60.2 70.7 67.5L73.8 80.8Q75.9 89.6 68.1 84.9L56.5 77.9Q50.0 74.0 43.5 77.9L31.9 84.9Q24.1 89.6 26.2 80.8L29.3 67.5Q31.0 60.2 25.3 55.2L15.0 46.3Q8.2 40.4 17.2 39.6L30.7 38.5Q38.2 37.8 41.2 30.9Z\" fill=\"#F28C38\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path id=\"rozgwiazda-pk-shine-1\" d=\"M29 46L21 45\" fill=\"none\" stroke=\"#F7BA88\" stroke-width=\"4.5\" stroke-linecap=\"round\" /><circle cx=\"50.0\" cy=\"26.0\" r=\"2\" fill=\"#DA7E32\" /><circle cx=\"50.0\" cy=\"35.0\" r=\"2\" fill=\"#DA7E32\" /><circle cx=\"62\" cy=\"74\" r=\"2\" fill=\"#DA7E32\" /><circle cx=\"38\" cy=\"74\" r=\"2\" fill=\"#DA7E32\" /><circle cx=\"77\" cy=\"45\" r=\"2\" fill=\"#DA7E32\" /><g id=\"rozgwiazda-pk-eye-l\"><circle cx=\"43\" cy=\"55\" r=\"4.4\" fill=\"#4B4453\" /><circle cx=\"44.5\" cy=\"53.5\" r=\"1.4\" fill=\"#FFFFFF\" /></g><g id=\"rozgwiazda-pk-eye-r\"><circle cx=\"57\" cy=\"55\" r=\"4.4\" fill=\"#4B4453\" /><circle cx=\"58.5\" cy=\"53.5\" r=\"1.4\" fill=\"#FFFFFF\" /></g><ellipse cx=\"37\" cy=\"61\" rx=\"3.6\" ry=\"2.5\" fill=\"#F4A3B4\" opacity=\"0.7\" /><ellipse cx=\"63\" cy=\"61\" rx=\"3.6\" ry=\"2.5\" fill=\"#F4A3B4\" opacity=\"0.7\" /><g id=\"rozgwiazda-pk-mouth\"><path d=\"M46 62Q50 66.8 54 62\" fill=\"none\" stroke=\"#4B4453\" stroke-width=\"3\" stroke-linecap=\"round\" /></g></svg>","malz-z-perla":"<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M17 66 Q7 58 11 45 Q8 31 22 27 Q24 14 38 17 Q50 5 62 17 Q76 14 78 27 Q92 31 89 45 Q93 58 83 66 Z\" fill=\"#F29BB8\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><g fill=\"none\" stroke=\"#F8C3D4\" stroke-width=\"4\" stroke-linecap=\"round\"><path d=\"M43 33 L39 22\" /><path d=\"M57 33 L61 22\" /><path d=\"M32 39 L25 31\" /><path d=\"M68 39 L75 31\" /><path d=\"M26 49 L17 47\" /><path d=\"M74 49 L83 47\" /></g><circle cx=\"50\" cy=\"54\" r=\"20\" fill=\"#FAF7F0\" stroke=\"#4B4453\" stroke-width=\"4\" /><path id=\"malz-z-perla-pk-shade-1\" d=\"M64 49 Q67 60 58 67\" fill=\"none\" stroke=\"#DCD6E3\" stroke-width=\"4\" stroke-linecap=\"round\" /><path id=\"malz-z-perla-pk-shine-1\" d=\"M38 52 Q39 43 48 41\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"5\" stroke-linecap=\"round\" /><path d=\"M9 61 Q19 57 24 66 Q32 62 37 71 Q43 66 50 72 Q57 66 63 71 Q68 62 76 66 Q81 57 91 61 C90 78 72 90 50 90 C28 90 10 78 9 61 Z\" fill=\"#F29BB8\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><g fill=\"none\" stroke=\"#D5889F\" stroke-width=\"3\" stroke-linecap=\"round\"><path d=\"M50 83 L50 78\" /><path d=\"M38 82 L35 77\" /><path d=\"M62 82 L65 77\" /><path d=\"M27 77 L22 71\" /><path d=\"M73 77 L78 71\" /></g></svg>","nutka":"<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M46 20 Q46 14 51 14 Q56 14 60 17 C72 24 80 32 78 48 C77 54 74 58 70 60 C72 50 66 44 56 42 L56 72 L46 72 Z\" fill=\"#885EB1\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><circle cx=\"37\" cy=\"72\" r=\"18\" fill=\"#9B6BC9\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path id=\"nutka-pk-shine-1\" d=\"M26 66 Q28 61 33 59\" fill=\"none\" stroke=\"#C3A3E0\" stroke-width=\"4\" stroke-linecap=\"round\" /><circle cx=\"31\" cy=\"74\" r=\"3.6\" fill=\"#4B4453\" /><circle cx=\"32.3\" cy=\"72.7\" r=\"1.2\" fill=\"#FFFFFF\" /><circle cx=\"43\" cy=\"74\" r=\"3.6\" fill=\"#4B4453\" /><circle cx=\"44.3\" cy=\"72.7\" r=\"1.2\" fill=\"#FFFFFF\" /><ellipse id=\"nutka-pk-shade-1\" cx=\"26\" cy=\"80\" rx=\"3.6\" ry=\"2.5\" fill=\"#F4A3B4\" opacity=\"0.7\" /><ellipse id=\"nutka-pk-shade-2\" cx=\"48\" cy=\"80\" rx=\"3.6\" ry=\"2.5\" fill=\"#F4A3B4\" opacity=\"0.7\" /><path d=\"M33 81 Q37 85.8 41 81\" fill=\"none\" stroke=\"#4B4453\" stroke-width=\"3\" stroke-linecap=\"round\" /></svg>","babeczka":"<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 60 Q8 44 26 44 Q26 32 50 32 Q74 32 74 44 Q92 44 88 60 Z\" fill=\"#F29BB8\" /><path d=\"M14 56 L86 56 L77 88 Q76 92 72 92 L28 92 Q24 92 23 88 Z\" fill=\"#F7D79A\" /></g><path d=\"M22 48 Q50 60 78 48\" fill=\"none\" stroke=\"#D8859F\" stroke-width=\"3\" stroke-linecap=\"round\" /><path d=\"M35 38 Q31 40 28 44\" fill=\"none\" stroke=\"#F8BFD2\" stroke-width=\"4\" stroke-linecap=\"round\" /><g fill=\"none\" stroke=\"#DDB878\" stroke-width=\"3\" stroke-linecap=\"round\"><path d=\"M32 62 L35 84\" /><path d=\"M50 62 L50 84\" /><path d=\"M68 62 L65 84\" /></g><g stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M33 22 Q50 14 67 22 Q68 36 50 46 Q32 36 33 22 Z\" fill=\"#E5534B\" /><path d=\"M50 22 Q42 8 32 14 Q38 24 50 22 Q62 24 68 14 Q58 8 50 22 Z\" fill=\"#5BB36A\" stroke-width=\"3\" /></g><path d=\"M39 30 Q38 33 40 36\" fill=\"none\" stroke=\"#EE8F8A\" stroke-width=\"4\" stroke-linecap=\"round\" /><g fill=\"#F8C8C4\"><circle cx=\"50\" cy=\"34\" r=\"1.6\" /><circle cx=\"58\" cy=\"32\" r=\"1.6\" /><circle cx=\"46\" cy=\"40\" r=\"1.6\" /><circle cx=\"55\" cy=\"40\" r=\"1.6\" /></g></svg>","kolderka":"<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><defs><clipPath id=\"kolderka-kol-c\"><rect x=\"8\" y=\"16\" width=\"84\" height=\"52\" rx=\"9\" /></clipPath></defs><rect x=\"10\" y=\"58\" width=\"80\" height=\"26\" rx=\"9\" fill=\"#C94B6E\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><rect x=\"8\" y=\"16\" width=\"84\" height=\"52\" rx=\"9\" fill=\"#F29BB8\" /><g clip-path=\"url(#kolderka-kol-c)\"><rect x=\"29\" y=\"16\" width=\"21\" height=\"17.33\" fill=\"#F6C945\" /><rect x=\"71\" y=\"16\" width=\"21\" height=\"17.33\" fill=\"#F6C945\" /><rect x=\"8\" y=\"33.33\" width=\"21\" height=\"17.33\" fill=\"#8FBFEA\" /><rect x=\"50\" y=\"33.33\" width=\"21\" height=\"17.33\" fill=\"#8FBFEA\" /><rect x=\"29\" y=\"50.67\" width=\"21\" height=\"17.33\" fill=\"#F6C945\" /><rect x=\"71\" y=\"50.67\" width=\"21\" height=\"17.33\" fill=\"#F6C945\" /></g><rect x=\"8\" y=\"16\" width=\"84\" height=\"52\" rx=\"9\" fill=\"none\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M17 25 L22 25\" fill=\"none\" stroke=\"#FFE3EC\" stroke-width=\"4\" stroke-linecap=\"round\" id=\"kolderka-pk-shine-1\" /></svg>","sun":"<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M84.0 50.0 L94.0 50.0\" stroke=\"#D8B13D\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M74.0 74.0 L81.1 81.1\" stroke=\"#D8B13D\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M50.0 84.0 L50.0 94.0\" stroke=\"#D8B13D\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M26.0 74.0 L18.9 81.1\" stroke=\"#D8B13D\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M16.0 50.0 L6.0 50.0\" stroke=\"#D8B13D\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M26.0 26.0 L18.9 18.9\" stroke=\"#D8B13D\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M50.0 16.0 L50.0 6.0\" stroke=\"#D8B13D\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M74.0 26.0 L81.1 18.9\" stroke=\"#D8B13D\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><circle cx=\"50\" cy=\"50\" r=\"28\" fill=\"#F6C945\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><circle id=\"sun-pk-shine-1\" cx=\"40\" cy=\"38\" r=\"6\" fill=\"#FADF8F\" /><ellipse cx=\"34.7\" cy=\"55.4\" rx=\"3.6\" ry=\"2.52\" fill=\"#F4A3B4\" opacity=\"0.7\" /><ellipse cx=\"65.3\" cy=\"55.4\" rx=\"3.6\" ry=\"2.52\" fill=\"#F4A3B4\" opacity=\"0.7\" /><circle cx=\"41\" cy=\"50\" r=\"3.8\" fill=\"#4B4453\" /><circle cx=\"59\" cy=\"50\" r=\"3.8\" fill=\"#4B4453\" /><circle cx=\"42.33\" cy=\"48.67\" r=\"1.216\" fill=\"#FFFFFF\" /><circle cx=\"60.33\" cy=\"48.67\" r=\"1.216\" fill=\"#FFFFFF\" /><path d=\"M46 59 Q50 63.8 54 59\" stroke=\"#4B4453\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\" /></svg>","mushroom":"<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M34 54 H66 C72 66 72 82 66 90 C63 94 58 95 50 95 C42 95 37 94 34 90 C28 82 28 66 34 54 Z\" fill=\"#F1E6D2\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M60 62 C63 72 63 82 60 89\" fill=\"none\" stroke=\"#D4CAB9\" stroke-width=\"4\" stroke-linecap=\"round\" /><path d=\"M10 56 C10 30 28 12 50 12 C72 12 90 30 90 56 C90 62 86 64 80 64 H20 C14 64 10 62 10 56 Z\" fill=\"#9A6B4A\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path id=\"mushroom-pk-shine-1\" d=\"M22 40 C26 29 34 22 44 19\" fill=\"none\" stroke=\"#BD9F89\" stroke-width=\"5\" stroke-linecap=\"round\" /></svg>","chomik-maluch":"<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><g transform=\"translate(0 -5)\"><g id=\"chomik-maluch-pk-tail\"><circle cx=\"91\" cy=\"68\" r=\"5\" fill=\"#F7BA88\" stroke=\"#4B4453\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></g><g id=\"chomik-maluch-pk-leg-r\"><ellipse cx=\"74\" cy=\"86\" rx=\"10\" ry=\"5.5\" fill=\"#FFE9C7\" stroke=\"#4B4453\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /></g><ellipse cx=\"62\" cy=\"64\" rx=\"28\" ry=\"24\" fill=\"#F7BA88\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><ellipse cx=\"68\" cy=\"70\" rx=\"15\" ry=\"13\" fill=\"#FFE9C7\" /><g id=\"chomik-maluch-pk-head\"><g id=\"chomik-maluch-pk-ear-l\"><circle cx=\"20\" cy=\"36\" r=\"6.5\" fill=\"#F7BA88\" stroke=\"#4B4453\" stroke-width=\"4\" /><circle cx=\"20\" cy=\"36\" r=\"2.6\" fill=\"#F4A3B4\" /></g><g id=\"chomik-maluch-pk-ear-r\"><circle cx=\"60\" cy=\"36\" r=\"6.5\" fill=\"#F7BA88\" stroke=\"#4B4453\" stroke-width=\"4\" /><circle cx=\"60\" cy=\"36\" r=\"2.6\" fill=\"#F4A3B4\" /></g><ellipse cx=\"40\" cy=\"55\" rx=\"31\" ry=\"22\" fill=\"#F7BA88\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path id=\"chomik-maluch-pk-shine-1\" d=\"M18 48 Q21 42 28 40\" fill=\"none\" stroke=\"#FFE9C7\" stroke-width=\"4.5\" stroke-linecap=\"round\" /><ellipse cx=\"40\" cy=\"65\" rx=\"10\" ry=\"7.5\" fill=\"#FFE9C7\" /><ellipse id=\"chomik-maluch-pk-shade-1\" cx=\"18\" cy=\"62\" rx=\"4.2\" ry=\"3\" fill=\"#F4A3B4\" opacity=\"0.7\" /><ellipse id=\"chomik-maluch-pk-shade-2\" cx=\"62\" cy=\"62\" rx=\"4.2\" ry=\"3\" fill=\"#F4A3B4\" opacity=\"0.7\" /><g id=\"chomik-maluch-pk-eye-l\"><circle cx=\"29\" cy=\"55\" r=\"4.4\" fill=\"#4B4453\" /><circle cx=\"30.5\" cy=\"53.5\" r=\"1.4\" fill=\"#FFFFFF\" /></g><g id=\"chomik-maluch-pk-eye-r\"><circle cx=\"51\" cy=\"55\" r=\"4.4\" fill=\"#4B4453\" /><circle cx=\"52.5\" cy=\"53.5\" r=\"1.4\" fill=\"#FFFFFF\" /></g><ellipse cx=\"40\" cy=\"61\" rx=\"2.6\" ry=\"2\" fill=\"#4B4453\" /><g id=\"chomik-maluch-pk-mouth\"><path d=\"M36 65 Q40 69 44 65\" fill=\"none\" stroke=\"#4B4453\" stroke-width=\"3\" stroke-linecap=\"round\" /></g></g><g id=\"chomik-maluch-pk-arm-l\"><ellipse cx=\"32\" cy=\"79\" rx=\"6\" ry=\"5\" fill=\"#FFE9C7\" stroke=\"#4B4453\" stroke-width=\"3\" stroke-linecap=\"round\" /></g><g id=\"chomik-maluch-pk-arm-r\"><ellipse cx=\"48\" cy=\"79\" rx=\"6\" ry=\"5\" fill=\"#FFE9C7\" stroke=\"#4B4453\" stroke-width=\"3\" stroke-linecap=\"round\" /></g></g></svg>","kroliczek-maluch":"<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g id=\"kroliczek-maluch-pk-tail\"><circle cx=\"82\" cy=\"68\" r=\"9\" fill=\"#FAF7F0\" /></g><path d=\"M30 52 Q18 66 22 80 Q26 87 40 87 L62 87 Q80 86 80 68 Q78 50 58 48 Q44 46 30 52 Z\" fill=\"#F7E9CC\" /><g id=\"kroliczek-maluch-pk-leg-r\"><ellipse cx=\"62\" cy=\"86\" rx=\"14\" ry=\"6\" fill=\"#F7E9CC\" stroke-width=\"3\" /></g><g id=\"kroliczek-maluch-pk-leg-l\"><ellipse cx=\"32\" cy=\"85\" rx=\"8\" ry=\"5.5\" fill=\"#F7E9CC\" stroke-width=\"3\" /></g><path id=\"kroliczek-maluch-pk-shade-1\" d=\"M52 78 Q64 76 72 66\" fill=\"none\" stroke=\"#E2CFA6\" stroke-width=\"3\" /><path id=\"kroliczek-maluch-pk-shine-1\" d=\"M63 55 Q70 56 73 62\" fill=\"none\" stroke=\"#FFF6E2\" stroke-width=\"4\" /><g id=\"kroliczek-maluch-pk-head\"><g id=\"kroliczek-maluch-pk-ear-r\"><ellipse cx=\"45\" cy=\"21\" rx=\"6.5\" ry=\"12\" fill=\"#F7E9CC\" transform=\"rotate(8 45 21)\" /><ellipse cx=\"45\" cy=\"22\" rx=\"2.6\" ry=\"7\" fill=\"#F29BB8\" stroke=\"none\" transform=\"rotate(8 45 21)\" /></g><g id=\"kroliczek-maluch-pk-ear-l\"><ellipse cx=\"29\" cy=\"22\" rx=\"6.5\" ry=\"12\" fill=\"#F7E9CC\" transform=\"rotate(-8 29 22)\" /><ellipse cx=\"29\" cy=\"23\" rx=\"2.6\" ry=\"7\" fill=\"#F29BB8\" stroke=\"none\" transform=\"rotate(-8 29 22)\" /></g><circle cx=\"36\" cy=\"44\" r=\"19\" fill=\"#F7E9CC\" /><ellipse id=\"kroliczek-maluch-pk-shine-2\" cx=\"26\" cy=\"35\" rx=\"3\" ry=\"2\" fill=\"#FFF6E2\" stroke=\"none\" /><g id=\"kroliczek-maluch-pk-eye-l\"><circle cx=\"28\" cy=\"46\" r=\"4\" fill=\"#4B4453\" stroke=\"none\" /><circle cx=\"29.4\" cy=\"44.6\" r=\"1.3\" fill=\"#FFFFFF\" stroke=\"none\" /></g><g id=\"kroliczek-maluch-pk-eye-r\"><circle cx=\"44\" cy=\"46\" r=\"4\" fill=\"#4B4453\" stroke=\"none\" /><circle cx=\"45.4\" cy=\"44.6\" r=\"1.3\" fill=\"#FFFFFF\" stroke=\"none\" /></g><ellipse id=\"kroliczek-maluch-pk-shade-3\" cx=\"22\" cy=\"52\" rx=\"3.6\" ry=\"2.5\" fill=\"#F4A3B4\" opacity=\"0.7\" stroke=\"none\" /><ellipse id=\"kroliczek-maluch-pk-shade-4\" cx=\"50\" cy=\"52\" rx=\"3.6\" ry=\"2.5\" fill=\"#F4A3B4\" opacity=\"0.7\" stroke=\"none\" /><ellipse cx=\"36\" cy=\"50.5\" rx=\"3\" ry=\"2.2\" fill=\"#F29BB8\" stroke=\"none\" /><path id=\"kroliczek-maluch-pk-mouth\" d=\"M32 55 Q36 59 40 55\" fill=\"none\" stroke-width=\"3\" /></g></g></svg>","kot-klebuszek":"<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><g id=\"kot-klebuszek-pk-tail\"><path d=\"M18 80Q6 78 8 62\" fill=\"none\" stroke=\"#4B4453\" stroke-width=\"15\" stroke-linecap=\"round\" /><path d=\"M18 80Q6 78 8 62\" fill=\"none\" stroke=\"#FFE9C7\" stroke-width=\"8\" stroke-linecap=\"round\" /></g><path d=\"M86 82Q94 92 80 93\" fill=\"none\" stroke=\"#4B4453\" stroke-width=\"6.5\" stroke-linecap=\"round\" /><path d=\"M86 82Q94 92 80 93\" fill=\"none\" stroke=\"#F29BB8\" stroke-width=\"2.5\" stroke-linecap=\"round\" /><circle cx=\"75\" cy=\"69\" r=\"18\" fill=\"#F29BB8\" stroke=\"#4B4453\" stroke-width=\"4\" /><path d=\"M60 62Q72 70 90 60M58 74Q74 80 90 74M68 53Q80 62 78 86\" fill=\"none\" stroke=\"#D97F9F\" stroke-width=\"2.5\" stroke-linecap=\"round\" /><path id=\"kot-klebuszek-pk-shine-1\" d=\"M65 58Q68 54 73 53\" fill=\"none\" stroke=\"#F8C3D5\" stroke-width=\"3.5\" stroke-linecap=\"round\" /><path d=\"M14 80C12 62 22 52 34 52C46 52 54 62 52 80Q52 90 34 90Q14 90 14 80Z\" fill=\"#FFE9C7\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linejoin=\"round\" /><path id=\"kot-klebuszek-pk-shade-3\" d=\"M20 84Q34 88 46 84\" fill=\"none\" stroke=\"#EBCFA6\" stroke-width=\"3\" stroke-linecap=\"round\" /><g id=\"kot-klebuszek-pk-arm-r\"><ellipse cx=\"54\" cy=\"77\" rx=\"9.5\" ry=\"5.5\" fill=\"#FFE9C7\" stroke=\"#4B4453\" stroke-width=\"3\" /></g><g id=\"kot-klebuszek-pk-head\"><path d=\"M22 36L24 14Q25 11 28 13L40 24Z\" fill=\"#FFE9C7\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linejoin=\"round\" /><path d=\"M62 36L60 14Q59 11 56 13L44 24Z\" fill=\"#FFE9C7\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linejoin=\"round\" /><path d=\"M27 30L27 20L34 25Z\" fill=\"#F29BB8\" stroke=\"#F29BB8\" stroke-width=\"3\" stroke-linejoin=\"round\" /><path d=\"M57 30L57 20L50 25Z\" fill=\"#F29BB8\" stroke=\"#F29BB8\" stroke-width=\"3\" stroke-linejoin=\"round\" /><path d=\"M42 22C58 22 66 32 66 42C66 54 56 60 42 60C28 60 18 54 18 42C18 32 26 22 42 22Z\" fill=\"#FFE9C7\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linejoin=\"round\" /><path id=\"kot-klebuszek-pk-shine-2\" d=\"M26 34Q30 30 35 29\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"4\" stroke-linecap=\"round\" /><g id=\"kot-klebuszek-pk-eye-l\"><circle cx=\"33\" cy=\"46\" r=\"3.8\" fill=\"#4B4453\" /><circle cx=\"34.33\" cy=\"44.67\" r=\"1.2\" fill=\"#FFFFFF\" /></g><g id=\"kot-klebuszek-pk-eye-r\"><circle cx=\"51\" cy=\"46\" r=\"3.8\" fill=\"#4B4453\" /><circle cx=\"52.33\" cy=\"44.67\" r=\"1.2\" fill=\"#FFFFFF\" /></g><path d=\"M39 51Q42 49.5 45 51Q45 54 42 55Q39 54 39 51Z\" fill=\"#F29BB8\" stroke=\"#4B4453\" stroke-width=\"2\" stroke-linejoin=\"round\" /><path id=\"kot-klebuszek-pk-mouth\" d=\"M38 56Q40 58.5 42 56Q44 58.5 46 56\" fill=\"none\" stroke=\"#4B4453\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><ellipse id=\"kot-klebuszek-pk-shade-1\" cx=\"26\" cy=\"52\" rx=\"3.6\" ry=\"2.5\" fill=\"#F4A3B4\" opacity=\"0.7\" /><ellipse id=\"kot-klebuszek-pk-shade-2\" cx=\"58\" cy=\"52\" rx=\"3.6\" ry=\"2.5\" fill=\"#F4A3B4\" opacity=\"0.7\" /></g></svg>","biedronka":"<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke=\"#4B4453\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M50 94 C22 78 8 58 11 36 C14 16 36 8 50 8 C64 8 86 16 89 36 C92 58 78 78 50 94 Z\" fill=\"#5BB36A\" stroke-width=\"4\" /><path d=\"M50 86 L50 60\" fill=\"none\" stroke=\"#4FA05E\" stroke-width=\"3.5\" /><path id=\"biedronka-pk-shine-1\" d=\"M20 36 Q24 24 36 17\" fill=\"none\" stroke=\"#9AD5A4\" stroke-width=\"4\" /><g id=\"biedronka-pk-head\"><path d=\"M44 21 Q42 19 40 20 M56 21 Q58 19 60 20\" fill=\"none\" stroke-width=\"3\" /><circle cx=\"50\" cy=\"28\" r=\"10.5\" fill=\"#3A3A44\" stroke-width=\"4\" /></g><circle cx=\"50\" cy=\"52\" r=\"24\" fill=\"#E5534B\" stroke-width=\"4\" /><path d=\"M50 31 L50 76\" fill=\"none\" stroke-width=\"3\" /><g fill=\"#3A3A44\" stroke=\"none\"><circle cx=\"38\" cy=\"48\" r=\"5.5\" /><circle cx=\"62\" cy=\"48\" r=\"5.5\" /><circle cx=\"38\" cy=\"64\" r=\"4.5\" /><circle cx=\"62\" cy=\"64\" r=\"4.5\" /></g><path id=\"biedronka-pk-shine-2\" d=\"M34 42 Q37 38 41 36\" fill=\"none\" stroke=\"#EE8F8A\" stroke-width=\"4\" /></g></svg>","motylek":"<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke=\"#4B4453\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g id=\"motylek-pk-antenna\"><path d=\"M45 28 Q40 14 32 12 M55 28 Q60 14 68 12\" fill=\"none\" stroke-width=\"9\" /><path d=\"M45 28 Q40 14 32 12 M55 28 Q60 14 68 12\" fill=\"none\" stroke=\"#B48ADB\" stroke-width=\"2\" /><circle cx=\"32\" cy=\"12\" r=\"3.5\" fill=\"#B48ADB\" stroke-width=\"3\" /><circle cx=\"68\" cy=\"12\" r=\"3.5\" fill=\"#B48ADB\" stroke-width=\"3\" /></g><g id=\"motylek-pk-arm-l\"><path d=\"M47 62 Q18 56 14 72 Q16 90 38 86 Q50 82 47 66Z\" fill=\"#F29BB8\" stroke-width=\"4\" /><path d=\"M47 52 Q40 22 16 22 Q4 32 10 46 Q22 58 47 58Z\" fill=\"#F29BB8\" stroke-width=\"4\" /><circle cx=\"26\" cy=\"34\" r=\"5.5\" fill=\"#FAF7F0\" stroke=\"none\" /><circle cx=\"37\" cy=\"48\" r=\"3.5\" fill=\"#FAF7F0\" stroke=\"none\" /><circle cx=\"30\" cy=\"72\" r=\"5\" fill=\"#FAF7F0\" stroke=\"none\" /><path id=\"motylek-pk-shine-1\" d=\"M14 36 Q16 30 22 28\" fill=\"none\" stroke=\"#F9C3D4\" stroke-width=\"4\" /></g><g id=\"motylek-pk-arm-r\"><path d=\"M53 62 Q82 56 86 72 Q84 90 62 86 Q50 82 53 66Z\" fill=\"#F29BB8\" stroke-width=\"4\" /><path d=\"M53 52 Q60 22 84 22 Q96 32 90 46 Q78 58 53 58Z\" fill=\"#F29BB8\" stroke-width=\"4\" /><circle cx=\"74\" cy=\"34\" r=\"5.5\" fill=\"#FAF7F0\" stroke=\"none\" /><circle cx=\"63\" cy=\"48\" r=\"3.5\" fill=\"#FAF7F0\" stroke=\"none\" /><circle cx=\"70\" cy=\"72\" r=\"5\" fill=\"#FAF7F0\" stroke=\"none\" /></g><ellipse cx=\"50\" cy=\"62\" rx=\"6.5\" ry=\"20\" fill=\"#B48ADB\" stroke-width=\"4\" /><g id=\"motylek-pk-head\"><circle cx=\"50\" cy=\"36\" r=\"12\" fill=\"#B48ADB\" stroke-width=\"4\" /><g id=\"motylek-pk-eye-l\"><circle cx=\"45\" cy=\"38\" r=\"3.4\" fill=\"#4B4453\" stroke=\"none\" /><circle cx=\"46.2\" cy=\"36.8\" r=\"1.1\" fill=\"#FFFFFF\" stroke=\"none\" /></g><g id=\"motylek-pk-eye-r\"><circle cx=\"55\" cy=\"38\" r=\"3.4\" fill=\"#4B4453\" stroke=\"none\" /><circle cx=\"56.2\" cy=\"36.8\" r=\"1.1\" fill=\"#FFFFFF\" stroke=\"none\" /></g><path id=\"motylek-pk-mouth\" d=\"M47.5 42.5 Q50 45 52.5 42.5\" fill=\"none\" stroke-width=\"2.5\" /></g></g></svg>","autobus":"<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"8\" y=\"22\" width=\"84\" height=\"53\" rx=\"12\" fill=\"#F6C945\" /><path id=\"pk-shade-1\" d=\"M10 58 H90 V63 Q90 73 80 73 H20 Q10 73 10 63 Z\" fill=\"#E0AE2E\" stroke=\"none\" /><rect x=\"8\" y=\"22\" width=\"84\" height=\"53\" rx=\"12\" fill=\"none\" /><g stroke-width=\"3\"><rect x=\"15\" y=\"31\" width=\"15\" height=\"17\" rx=\"4\" fill=\"#CFE6F8\" /><rect x=\"34\" y=\"31\" width=\"15\" height=\"17\" rx=\"4\" fill=\"#CFE6F8\" /><rect x=\"53\" y=\"31\" width=\"15\" height=\"17\" rx=\"4\" fill=\"#CFE6F8\" /><path d=\"M73 31 H82 Q85 31 85 34 V55 H73 Z\" fill=\"#CFE6F8\" /><circle cx=\"87\" cy=\"66\" r=\"2.6\" fill=\"#FFF3C4\" /></g><path d=\"M15 56 H66\" fill=\"none\" stroke=\"#E5534B\" stroke-width=\"3\" /><circle cx=\"28\" cy=\"75\" r=\"9\" fill=\"#5A5566\" /><circle cx=\"72\" cy=\"75\" r=\"9\" fill=\"#5A5566\" /><circle cx=\"28\" cy=\"75\" r=\"3.5\" fill=\"#A3A7AE\" stroke-width=\"3\" /><circle cx=\"72\" cy=\"75\" r=\"3.5\" fill=\"#A3A7AE\" stroke-width=\"3\" /></g><path d=\"M14 27 Q30 25 46 26\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\"0.45\" /></svg>","balon-z-usmiechem":"<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M50 76 Q42 82 53 86 Q60 89 50 93\" fill=\"none\" stroke=\"#4B4453\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><g stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M50 72 L44 80 L56 80 Z\" fill=\"#E5534B\" stroke-width=\"3\" /><ellipse cx=\"50\" cy=\"42\" rx=\"29\" ry=\"33\" fill=\"#E5534B\" /></g><path id=\"pk-shine-1\" d=\"M32 28 Q36 19 45 15\" fill=\"none\" stroke=\"#EE8F8A\" stroke-width=\"4.5\" stroke-linecap=\"round\" /><ellipse id=\"pk-shade-1\" cx=\"30\" cy=\"55\" rx=\"5\" ry=\"3.5\" fill=\"#F4A3B4\" opacity=\"0.7\" /><ellipse id=\"pk-shade-2\" cx=\"70\" cy=\"55\" rx=\"5\" ry=\"3.5\" fill=\"#F4A3B4\" opacity=\"0.7\" /><g id=\"pk-eye-l\"><circle cx=\"39\" cy=\"49\" r=\"4.4\" fill=\"#4B4453\" /><circle cx=\"40.5\" cy=\"47.5\" r=\"1.4\" fill=\"#FFFFFF\" /></g><g id=\"pk-eye-r\"><circle cx=\"61\" cy=\"49\" r=\"4.4\" fill=\"#4B4453\" /><circle cx=\"62.5\" cy=\"47.5\" r=\"1.4\" fill=\"#FFFFFF\" /></g><path id=\"pk-mouth\" d=\"M45 58 Q50 63 55 58\" fill=\"none\" stroke=\"#4B4453\" stroke-width=\"3\" stroke-linecap=\"round\" /></svg>","balony":"<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke=\"#4B4453\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M66 69 Q66 79 50 84\" /><path d=\"M34 74 Q34 80 50 84\" /><path d=\"M50 84 Q48 88 51 91\" /></g><g stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><ellipse cx=\"66\" cy=\"33\" rx=\"23\" ry=\"26\" fill=\"#4A90D9\" /><path d=\"M66 57 L60 68 L72 68 Z\" fill=\"#4A90D9\" stroke-width=\"3\" /><path id=\"pk-shine-1\" d=\"M56 20 Q61 14 68 13\" fill=\"none\" stroke=\"#86B6E8\" stroke-width=\"4.5\" /><ellipse cx=\"34\" cy=\"38\" rx=\"23\" ry=\"26\" fill=\"#F29BB8\" /><path d=\"M34 62 L28 73 L40 73 Z\" fill=\"#F29BB8\" stroke-width=\"3\" /><path id=\"pk-shine-2\" d=\"M23 26 Q27 19 34 17\" fill=\"none\" stroke=\"#F8C8D8\" stroke-width=\"4.5\" /></g></svg>","buzka-chomika":"<img class=\"pk-head-img\" src=\"art/head-chomik.png\" alt=\"\">","buzka-foki":"<img class=\"pk-head-img\" src=\"art/head-foka.png\" alt=\"\">","buzka-kota":"<img class=\"pk-head-img\" src=\"art/head-kot.png\" alt=\"\">","buzka-krolika":"<img class=\"pk-head-img\" src=\"art/head-krolik.png\" alt=\"\">","buzka-misia":"<img class=\"pk-head-img\" src=\"art/head-mis.png\" alt=\"\">","buzka-pandy":"<img class=\"pk-head-img\" src=\"art/head-panda.png\" alt=\"\">","buzka-psa":"<img class=\"pk-head-img\" src=\"art/head-pies.png\" alt=\"\">","buzka-szopa":"<img class=\"pk-head-img\" src=\"art/head-szop.png\" alt=\"\">","cat":"<img class=\"pk-head-img\" src=\"art/head-kot.png\" alt=\"\">","chomik":"<img class=\"pk-head-img\" src=\"art/head-chomik.png\" alt=\"\">","domek-z-kominem":"<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke=\"#4B4453\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"60\" y=\"8\" width=\"18\" height=\"32\" rx=\"2\" fill=\"#C97B5C\" stroke-width=\"4\" /><path d=\"M62 19H76M62 28H76M69 10V19M69 28V36\" fill=\"none\" stroke-width=\"2\" stroke=\"#A9593F\" /><rect x=\"14\" y=\"46\" width=\"72\" height=\"44\" rx=\"4\" fill=\"#F6C945\" stroke-width=\"4\" /><path id=\"pk-shade-1\" d=\"M20 84H36M64 84H80\" fill=\"none\" stroke=\"#D8B13D\" stroke-width=\"3\" /><path d=\"M42 90V70Q42 62 50 62Q58 62 58 70V90Z\" fill=\"#9A6B4A\" stroke-width=\"4\" /><circle cx=\"54\" cy=\"78\" r=\"1.8\" fill=\"#F6C945\" stroke=\"none\" /><rect x=\"21\" y=\"60\" width=\"14\" height=\"14\" rx=\"2\" fill=\"#C0D8F2\" stroke-width=\"3\" /><rect x=\"65\" y=\"60\" width=\"14\" height=\"14\" rx=\"2\" fill=\"#C0D8F2\" stroke-width=\"3\" /><path d=\"M28 60V74M21 67H35M72 60V74M65 67H79\" fill=\"none\" stroke-width=\"2.5\" /><path d=\"M6 52L50 16L94 52Z\" fill=\"#E5534B\" stroke-width=\"4\" /><path id=\"pk-shine-1\" d=\"M22 45L40 30\" fill=\"none\" stroke=\"#EE8F8A\" stroke-width=\"4\" /></g></svg>","flower":"<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M50 50 V94\" stroke=\"#4B4453\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\" /><path d=\"M50 50 V94\" stroke=\"#5BB36A\" stroke-width=\"4\" stroke-linecap=\"round\" /><path d=\"M50 82 C40 70 28 72 24 76 C30 84 42 86 50 82 Z\" fill=\"#5BB36A\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><ellipse cx=\"50\" cy=\"22\" rx=\"14\" ry=\"17\" fill=\"#F29BB8\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"rotate(0 50 40)\" /><ellipse cx=\"50\" cy=\"22\" rx=\"14\" ry=\"17\" fill=\"#F29BB8\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"rotate(72 50 40)\" /><ellipse cx=\"50\" cy=\"22\" rx=\"14\" ry=\"17\" fill=\"#F29BB8\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"rotate(144 50 40)\" /><ellipse cx=\"50\" cy=\"22\" rx=\"14\" ry=\"17\" fill=\"#F29BB8\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"rotate(216 50 40)\" /><ellipse cx=\"50\" cy=\"22\" rx=\"14\" ry=\"17\" fill=\"#F29BB8\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"rotate(288 50 40)\" /><circle cx=\"50\" cy=\"40\" r=\"12\" fill=\"#F6C945\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><circle cx=\"46\" cy=\"36\" r=\"3.5\" fill=\"#FBE4A2\" /></svg>","karetka":"<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M34 28 V24 Q34 17 41 17 Q48 17 48 24 V28 Z\" fill=\"#4A90D9\" /><path d=\"M10 36 Q10 28 18 28 H58 Q64 28 66 34 L68 42 H78 Q84 42 86 47 L90 58 V66 Q90 71 85 71 H15 Q10 71 10 66 Z\" fill=\"#FAF7F0\" /><path d=\"M70 47 H78 Q80 47 81 49 L84 56 H70 Z\" fill=\"#BFDDF5\" stroke-width=\"3\" /><path d=\"M41 40 V62 M30 51 H52\" fill=\"none\" stroke=\"#E5534B\" stroke-width=\"9\" stroke-linecap=\"butt\" /><circle cx=\"28\" cy=\"72\" r=\"11\" fill=\"#4B4453\" /><circle cx=\"74\" cy=\"72\" r=\"11\" fill=\"#4B4453\" /><circle cx=\"28\" cy=\"72\" r=\"4\" fill=\"#A3A7AE\" stroke-width=\"3\" /><circle cx=\"74\" cy=\"72\" r=\"4\" fill=\"#A3A7AE\" stroke-width=\"3\" /></g><path id=\"pk-shine-1\" d=\"M16 36 Q16 33 20 33 H30\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"4\" stroke-linecap=\"round\" /></svg>","kitten":"<img class=\"pk-head-img\" src=\"art/head-kot.png\" alt=\"\">","kroliczek":"<img class=\"pk-head-img\" src=\"art/head-krolik.png\" alt=\"\">","maly-kot-z-klebkiem":"<img class=\"pk-head-img\" src=\"art/head-kot.png\" alt=\"\">","mlode-lisiatko":"<img class=\"pk-head-img\" src=\"art/head-szop.png\" alt=\"\">","niedzwiadek":"<img class=\"pk-head-img\" src=\"art/head-mis.png\" alt=\"\">","obiad-na-talerzu":"<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><g transform=\"translate(50 50) scale(1.04) translate(-50 -70)\"><ellipse cx=\"50\" cy=\"70\" rx=\"42\" ry=\"16\" fill=\"#FFFFFF\" stroke=\"#4B4453\" stroke-width=\"3.85\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><ellipse cx=\"50\" cy=\"68\" rx=\"28\" ry=\"9\" fill=\"none\" stroke=\"#E2E6EC\" stroke-width=\"2.4\" /><ellipse cx=\"38\" cy=\"64\" rx=\"10\" ry=\"6\" fill=\"#F3E2B8\" stroke=\"#4B4453\" stroke-width=\"2.88\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><rect x=\"50\" y=\"58\" width=\"20\" height=\"9\" rx=\"4.5\" fill=\"#D98466\" stroke=\"#4B4453\" stroke-width=\"2.88\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><circle cx=\"44\" cy=\"72\" r=\"2.6\" fill=\"#7BBF5A\" stroke=\"#4B4453\" stroke-width=\"2.88\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><circle cx=\"50\" cy=\"74\" r=\"2.6\" fill=\"#7BBF5A\" stroke=\"#4B4453\" stroke-width=\"2.88\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /><circle cx=\"56\" cy=\"72\" r=\"2.6\" fill=\"#7BBF5A\" stroke=\"#4B4453\" stroke-width=\"2.88\" stroke-linejoin=\"round\" stroke-linecap=\"round\" /></g></svg>","puppy":"<img class=\"pk-head-img\" src=\"art/head-pies.png\" alt=\"\">","sklep":"<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><defs><clipPath id=\"sk-aw\"><path d=\"M10 30H90V46A10 8 0 0 1 70 46A10 8 0 0 1 50 46A10 8 0 0 1 30 46A10 8 0 0 1 10 46Z\" /></clipPath></defs><g stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"16\" y=\"12\" width=\"68\" height=\"76\" rx=\"5\" fill=\"#F28C38\" /><rect x=\"22\" y=\"62\" width=\"56\" height=\"22\" rx=\"3\" fill=\"#CFE6F7\" /><path d=\"M10 30H90V46A10 8 0 0 1 70 46A10 8 0 0 1 50 46A10 8 0 0 1 30 46A10 8 0 0 1 10 46Z\" fill=\"#FAF7F0\" /></g><g clip-path=\"url(#sk-aw)\"><rect x=\"10\" y=\"26\" width=\"20\" height=\"40\" fill=\"#E8A15E\" /><rect x=\"50\" y=\"26\" width=\"20\" height=\"40\" fill=\"#E8A15E\" /></g><path d=\"M10 30H90V46A10 8 0 0 1 70 46A10 8 0 0 1 50 46A10 8 0 0 1 30 46A10 8 0 0 1 10 46Z\" fill=\"none\" stroke=\"#4B4453\" stroke-width=\"4\" stroke-linejoin=\"round\" /><path d=\"M30 70L38 70M30 76L33 76\" stroke=\"#FFFFFF\" stroke-width=\"4\" stroke-linecap=\"round\" fill=\"none\" /><path d=\"M22 20H78\" stroke=\"#F7BA88\" stroke-width=\"4\" stroke-linecap=\"round\" /></svg>","skrzynia-ze-skarbem":"<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 40 L24 14 Q25 9 31 9 L69 9 Q75 9 76 14 L78 40 Z\" fill=\"#C2A692\" /><path d=\"M14 50 L86 50 L86 84 Q86 90 80 90 L20 90 Q14 90 14 84 Z\" fill=\"#9A6B4A\" /><path d=\"M17 54 Q17 36 28 38 L72 38 Q83 36 83 54 Z\" fill=\"#F6C945\" stroke-width=\"3\" /><circle cx=\"32\" cy=\"43\" r=\"7\" fill=\"#FFE27A\" stroke-width=\"3\" /><circle cx=\"50\" cy=\"40\" r=\"7.5\" fill=\"#FFE27A\" stroke-width=\"3\" /><circle cx=\"68\" cy=\"43\" r=\"7\" fill=\"#FFE27A\" stroke-width=\"3\" /><circle cx=\"41\" cy=\"46\" r=\"5\" fill=\"#FAF7F0\" stroke-width=\"3\" /><circle cx=\"60\" cy=\"46\" r=\"5\" fill=\"#FAF7F0\" stroke-width=\"3\" /><rect x=\"12\" y=\"50\" width=\"76\" height=\"10\" rx=\"4\" fill=\"#F6C945\" /><rect x=\"24\" y=\"60\" width=\"9\" height=\"30\" fill=\"#F6C945\" stroke-width=\"3\" /><rect x=\"67\" y=\"60\" width=\"9\" height=\"30\" fill=\"#F6C945\" stroke-width=\"3\" /><rect x=\"42\" y=\"58\" width=\"16\" height=\"17\" rx=\"5\" fill=\"#F6C945\" stroke-width=\"3\" /><circle cx=\"50\" cy=\"65\" r=\"2.5\" fill=\"#4B4453\" stroke=\"none\" /></g><path d=\"M30 16 L68 16\" stroke=\"#E3D3C8\" stroke-width=\"4\" stroke-linecap=\"round\" fill=\"none\" id=\"pk-shine-1\" /></svg>","torba-na-zakupy":"<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><g fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M37 48 C37 4 63 4 63 48\" stroke=\"#4B4453\" stroke-width=\"11\" /><path d=\"M37 48 C37 4 63 4 63 48\" stroke=\"#B8935F\" stroke-width=\"4\" /></g><g stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M66 50 L82 20\" fill=\"none\" stroke-width=\"15\" /><path d=\"M66 50 L82 20\" fill=\"none\" stroke=\"#C98B4E\" stroke-width=\"8\" /><path d=\"M30 50 L26 30\" fill=\"none\" stroke-width=\"12\" /><path d=\"M30 50 L26 30\" fill=\"none\" stroke=\"#FAF7F0\" stroke-width=\"5\" /><path d=\"M26 30 C16 24 14 14 20 10 C24 16 27 22 26 30Z\" fill=\"#5BB36A\" /><path d=\"M26 30 C36 24 38 14 32 10 C28 16 25 22 26 30Z\" fill=\"#5BB36A\" /><path d=\"M20 44 L80 44 Q82 44 82 47 L79 84 Q78 90 72 90 L28 90 Q22 90 21 84 L18 47 Q18 44 20 44Z\" fill=\"#EBD9B4\" /><path d=\"M37 64 C37 30 63 30 63 64\" fill=\"none\" stroke-width=\"11\" /><path d=\"M37 64 C37 30 63 30 63 64\" fill=\"none\" stroke=\"#B8935F\" stroke-width=\"4\" /><path d=\"M25 52 L25 80\" fill=\"none\" stroke=\"#F8EEDB\" stroke-width=\"4\" /></g></svg>","wanna-z-piana":"<svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke=\"#4B4453\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><ellipse cx=\"24\" cy=\"83\" rx=\"8\" ry=\"7\" fill=\"#F29BB8\" /><ellipse cx=\"76\" cy=\"83\" rx=\"8\" ry=\"7\" fill=\"#F29BB8\" /><path d=\"M10 54 L90 54 Q90 80 68 80 L32 80 Q10 80 10 54 Z\" fill=\"#FAF7F0\" /><g fill=\"#FAF7F0\"><circle cx=\"30\" cy=\"42\" r=\"10\" /><circle cx=\"46\" cy=\"35\" r=\"13\" /><circle cx=\"65\" cy=\"37\" r=\"12\" /><circle cx=\"77\" cy=\"44\" r=\"8\" /></g><g stroke=\"none\" fill=\"#FAF7F0\"><circle cx=\"30\" cy=\"42\" r=\"10\" /><circle cx=\"46\" cy=\"35\" r=\"13\" /><circle cx=\"65\" cy=\"37\" r=\"12\" /><circle cx=\"77\" cy=\"44\" r=\"8\" /><rect x=\"22\" y=\"40\" width=\"58\" height=\"10\" /></g><rect x=\"6\" y=\"48\" width=\"88\" height=\"12\" rx=\"6\" fill=\"#FAF7F0\" /><circle cx=\"17\" cy=\"26\" r=\"8.5\" fill=\"#F9C9DA\" stroke-width=\"3\" /><circle cx=\"83\" cy=\"24\" r=\"9\" fill=\"#A9CBEE\" stroke-width=\"3\" /><circle cx=\"62\" cy=\"13\" r=\"6.5\" fill=\"#FBE29A\" stroke-width=\"3\" /></g><path d=\"M20 66 Q24 72 34 73\" fill=\"none\" stroke=\"#E3DDD0\" stroke-width=\"4\" stroke-linecap=\"round\" id=\"pk-shade-1\" /><path d=\"M12 26 Q13 22 17 21\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"2.5\" stroke-linecap=\"round\" id=\"pk-shine-1\" /><path d=\"M78 24 Q79 20 83 19\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"2.5\" stroke-linecap=\"round\" id=\"pk-shine-2\" /></svg>"};
+  var ART_MAP={
+    '餐饮':'obiad-na-talerzu','交通':'autobus','购物':'torba-na-zakupy','住房':'domek-z-kominem',
+    '娱乐':'balony','医疗':'karetka','日用':'wanna-z-piana','其他':'sklep',
+    '工资':'skrzynia-ze-skarbem','奖金':'balon-z-usmiechem','兼职':'flower','理财':'skrzynia-ze-skarbem'
+  };
+  var ART_OPTIONS=['buzka-kota','buzka-psa','buzka-krolika','buzka-szopa','buzka-misia','buzka-pandy','buzka-chomika','buzka-foki','obiad-na-talerzu','autobus','torba-na-zakupy','domek-z-kominem','balony','karetka','wanna-z-piana','skrzynia-ze-skarbem','balon-z-usmiechem','flower','sklep'];
+      var ART_LABELS={'buzka-kota':'橘猫','buzka-psa':'小狗','buzka-krolika':'小兔','buzka-szopa':'小浣熊','buzka-misia':'小熊','buzka-pandy':'熊猫','buzka-chomika':'仓鼠','buzka-foki':'海豹','obiad-na-talerzu':'餐盘','autobus':'巴士','torba-na-zakupy':'购物袋','domek-z-kominem':'小屋','balony':'气球','karetka':'救护车','wanna-z-piana':'泡泡浴','skrzynia-ze-skarbem':'宝箱','balon-z-usmiechem':'笑脸气球','flower':'小花','sklep':'小铺'};
+  function art(k){return '<span class="miko-art">'+(ART[k]||ART['sklep'])+'</span>';}
+  /* 头像眨眼：睁眼帧 / 闭眼帧双图切换（预加载后定时播放，避免闪烁） */
+  (function(){
+    var cache={};
+    function preload(u){ if(cache[u])return; var i=new Image(); i.src=u; cache[u]=i; }
+    function wire(){
+      var list=document.querySelectorAll('img.pk-head-img');
+      for(var i=0;i<list.length;i++){
+        var im=list[i], s=im.getAttribute('src')||'';
+        if(!im.dataset.open&&/\.png$/.test(s)&&s.indexOf('-blink')<0){
+          im.dataset.open=s;
+          im.dataset.blink=s.replace(/\.png$/,'-blink.png');
+          preload(im.dataset.blink);
+        }
+      }
+    }
+    function tick(){
+      wire();
+      var list=document.querySelectorAll('img.pk-head-img[data-blink]');
+      var bat=[];
+      for(var i=0;i<list.length;i++){ if(list[i].dataset.open){ list[i].setAttribute('src',list[i].dataset.blink); bat.push(list[i]); } }
+      setTimeout(function(){ for(var j=0;j<bat.length;j++){ if(bat[j].dataset.open) bat[j].setAttribute('src',bat[j].dataset.open); } }, 150);
+      setTimeout(tick, 2400+Math.random()*2400);
+    }
+    if(document.readyState!=='loading') setTimeout(tick, 900);
+    else document.addEventListener('DOMContentLoaded', function(){ setTimeout(tick, 900); });
+  })();
+  function catArt(name){
+    var k=(typeof catArts!=='undefined'&&catArts[name])||ART_MAP[name]||'sklep';
+    return '<span class="miko-art">'+(ART[k]||ART['sklep'])+'</span>';
+  }
+  function initMikoArt(){
+    var nodes=document.querySelectorAll('[data-art]');
+    for(var i=0;i<nodes.length;i++)nodes[i].innerHTML=ART[nodes[i].getAttribute('data-art')]||ART['sklep'];
+    var groups=document.querySelectorAll('[data-art-group]');
+    for(var j=0;j<groups.length;j++)groups[j].innerHTML=art('buzka-kota')+art('buzka-psa')+art('buzka-krolika');
+  }
+  var DEF_EXP=['餐饮','交通','购物','住房','娱乐','医疗','日用','其他'];
+  var DEF_INC=['工资','奖金','兼职','理财','其他'];
+  var DEF_PAY=['微信','支付宝','现金','银行卡','信用卡','其他'];
+  var DEF_TAGS=['出差','报销','家用','旅行'];
+  var COLORS=['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--c6)','var(--c7)','var(--c8)','var(--c9)'];
+  var WEEK=['周日','周一','周二','周三','周四','周五','周六'];
+  var CAT_ICON={
+    '餐饮':'<path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M17 3c-2 2-3 5-3 8h3v10"/>',
+    '交通':'<path d="M5 16h14M6 16l1.5-7h9L18 16M4 16v2h16v-2M7 19v1m10-1v1M7 12h10"/>',
+    '购物':'<path d="M5 8h14l-1 12H6L5 8Zm3 0V6a4 4 0 0 1 8 0v2"/>',
+    '住房':'<path d="M3 11 12 4l9 7M6 10v10h12V10M10 20v-6h4v6"/>',
+    '娱乐':'<circle cx="8" cy="17" r="2.5"/><circle cx="17" cy="15" r="2.5"/><path d="M10.5 17V6l9-2v11"/>',
+    '医疗':'<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3Z"/>',
+    '日用':'<path d="M4 9h16l-2 11H6L4 9Zm4 0V6a4 4 0 0 1 8 0v3M9 13v4m6-4v4"/>',
+    '工资':'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
+    '奖金':'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9L12 3Z"/>',
+    '兼职':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+    '理财':'<path d="m4 17 5-5 3.5 3.5L20 8M15 8h5v5"/>',
+    '其他':'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'
+  };
+  var PAY_ICON={
+    '微信':'<path d="M9 4C5.1 4 2 6.7 2 10c0 1.9 1 3.6 2.6 4.7L4 17l2.6-1.3c.8.2 1.6.3 2.4.3h.6M22 15c0 2.8-2.7 5-6 5-.7 0-1.4-.1-2-.3L10 21l.5-2.2C8.9 17.6 8 16.4 8 15c0-2.8 2.7-5 6-5s8 2.2 8 5Z"/>',
+    '支付宝':'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 9h10M12 9v8M8.5 13h7"/>',
+    '现金':'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/>',
+    '银行卡':'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
+    '信用卡':'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h5"/>',
+    '其他':'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'
+  };
+  var OPS={
+    edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10-4-4L4 16v4Zm13-13 2-2a2.1 2.1 0 0 1 3 3l-2 2"/></svg>',
+    copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
+    del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M9 7V5h6v2m-8 0 1 13h8l1-13M10 11v6m4-6v6"/></svg>'
+  };
+  var records=load(K_REC,[]);
+  var cats=load(K_CAT,{expense:DEF_EXP.slice(),income:DEF_INC.slice()});
+  var payments=load(K_PAY,DEF_PAY.slice());
+  var catArts=load(K_CATART,{});
+  var tags=load(K_TAGS,DEF_TAGS.slice());
+  var budget=load(K_BUDGET,{total:0});
+  var recurRules=load(K_RECUR,[]);
+  var activeDir='expense',activeCat=DEF_EXP[0],activePay=DEF_PAY[0],chartDir='expense';
+  var activeTags=[],editingId=null,batchMode=false,batchSelected={};
+  var lineHiddenCats={}; /* 消费趋势中用户手动隐藏的类别，空 = 默认全部显示 */
+  var filter={start:'',end:'',pay:'',cat:'',dir:'',min:'',max:'',key:'',tag:'',sort:load(K_SORT,'date_desc')};
+  var presets={today:'今日',week:'本周',month:'本月','3month':'近 3 月',year:'今年',all:'全部',custom:'自定义'};
+  var activePreset='month';
+
+  function load(k,def){try{var v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch(e){return def;}}
+  function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){toast('本地存储写入失败');}}
+  function $(id){return document.getElementById(id);}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function closestAttr(el,attr){while(el&&el!==document){if(el.getAttribute&&el.getAttribute(attr)!==null)return el;el=el.parentNode;}return null;}
+  function ico(path){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(path||CAT_ICON['其他'])+'</svg>';}
+  function catIdx(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)%COLORS.length;}
+  function catColor(s){return COLORS[catIdx(s)];}
+  function money(fen){return '¥'+(fen/100).toFixed(2);}
+  function today(){var d=new Date(),m=d.getMonth()+1,day=d.getDate();
+    return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(day<10?'0':'')+day;}
+  function shiftMonth(base,n){var d=new Date(base+'T00:00:00');d.setMonth(d.getMonth()+n);
+    var m=d.getMonth()+1,day=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(day<10?'0':'')+day;}
+  function shiftDay(base,n){var d=new Date(base+'T00:00:00');d.setDate(d.getDate()+n);
+    var m=d.getMonth()+1,day=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(day<10?'0':'')+day;}
+  function parseFen(s){var n=parseFloat(String(s).replace(/[^0-9.]/g,''));
+    if(!isFinite(n)||n<=0)return 0;return Math.round(n*100);}
+  function toast(msg,undo){
+    var r=$('toastRoot');
+    r.innerHTML='<div class="toast"><span>'+esc(msg)+'</span>'
+      +(undo?'<button type="button" id="toastUndo">撤销</button>':'')+'</div>';
+    if(undo)$('toastUndo').onclick=function(){r.innerHTML='';undo();};
+    clearTimeout(toast._t);toast._t=setTimeout(function(){r.innerHTML='';},undo?4200:1800);
+  }
+  function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms||12);}catch(e){}}
+  function burst(kind){
+    var layer=$('fxLayer');if(!layer)return;
+    var bits=kind==='save'?['★','✿','♥','✦','●','❀']:['♥','✿','♥'];
+    var n=kind==='save'?16:6,html='';
+    for(var i=0;i<n;i++){
+      var left=(12+Math.random()*76).toFixed(1),top=(68+Math.random()*18).toFixed(1);
+      var delay=(Math.random()*.14).toFixed(2),dur=(.7+Math.random()*.45).toFixed(2);
+      var size=(12+Math.random()*10).toFixed(0);
+      var cls=kind==='save'?'fx-bit':'fx-heart';
+      html+='<span class="'+cls+'" style="left:'+left+'%;top:'+top+'%;font-size:'+size+'px;animation-delay:'+delay+'s;animation-duration:'+dur+'s;color:'+COLORS[i%COLORS.length]+'">'+bits[i%bits.length]+'</span>';
+    }
+    layer.innerHTML=html;
+    clearTimeout(burst._t);burst._t=setTimeout(function(){layer.innerHTML='';},1400);
+  }
+  function uid(){return String(Date.now())+Math.floor(Math.random()*1000);}
+  function confirmDialog(title,desc,onOk){
+    $('modalRoot').innerHTML='<div class="mask"><div class="modal"><h3>'+esc(title)+'</h3><p>'+esc(desc)+'</p>'
+      +'<div class="btn-row" style="margin-top:0"><button class="btn btn-ghost" id="mNo">取消</button>'
+      +'<button class="btn" id="mOk">确定</button></div></div></div>';
+    $('mNo').onclick=closeModal;
+    $('mOk').onclick=function(){closeModal();onOk();};
+  }
+  function closeModal(){$('modalRoot').innerHTML='';}
+  function hasBridge(fn){return typeof window!=='undefined'&&window.AndroidBridge&&typeof window.AndroidBridge[fn]==='function';}
+  function applyTheme(){
+    var dark=load(K_THEME,'light')==='dark';
+    document.documentElement.className=dark?'dark':'';
+    var meta=document.querySelector('meta[name=theme-color]');
+    if(meta)meta.content=dark?'#2A2730':'#FAF7F0';
+    $('btnTheme').innerHTML=dark
+      ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
+      :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5Z"/></svg>';
+  }
+  $('btnTheme').onclick=function(){save(K_THEME,load(K_THEME,'light')==='dark'?'light':'dark');applyTheme();};
+
+  /* 月度对账单与预算、小组件同步 */
+  function monthStats(){
+    var t=today(),mStart=t.slice(0,8)+'01',exp=0,inc=0;
+    records.forEach(function(r){if(r.date>=mStart&&r.date<=t){
+      if(r.direction==='expense')exp+=r.amount;else inc+=r.amount;}});
+    return {exp:exp,inc:inc,t:t,mStart:mStart};
+  }
+  function renderHero(){
+    var s=monthStats();
+    $('heroLabel').textContent=s.t.slice(0,7)+' 结余';
+    $('heroAmount').textContent=money(s.inc-s.exp);
+    $('heroExp').textContent=money(s.exp);
+    $('heroInc').textContent=money(s.inc);
+    var d=new Date(s.t+'T00:00:00');
+    $('amountDate').textContent=(d.getMonth()+1)+'月'+d.getDate()+'日 '+WEEK[d.getDay()];
+    if(budget.total>0){
+      var pct=Math.round(s.exp/budget.total*100),over=s.exp>budget.total;
+      $('budgetStrip').innerHTML='<div class="budget-line"><span>本月预算 <b>'+money(budget.total)+'</b> · 已用 '+pct+'%</span>'
+        +'<button class="budget-link" id="btnEditBudget">编辑</button></div>'
+        +'<div class="budget-track"><div class="budget-fill'+(over?' over':'')+'" style="width:'+Math.min(100,pct)+'%"></div></div>'
+        +(over?'<div class="budget-line" style="margin-top:6px;color:var(--expense)">已超支 '+money(s.exp-budget.total)+'</div>'
+              :'<div class="budget-line" style="margin-top:6px">剩余 '+money(budget.total-s.exp)+'</div>');
+      $('btnEditBudget').onclick=openBudgetModal;
+    }else{
+      $('budgetStrip').innerHTML='<button class="budget-link" id="btnEditBudget">＋ 设置月度预算，控制花销 ›</button>';
+      $('btnEditBudget').onclick=openBudgetModal;
+    }
+    var todayExp=0;
+    records.forEach(function(r){if(r.date===s.t&&r.direction==='expense')todayExp+=r.amount;});
+    if(hasBridge('updateWidgetSummary')){
+      try{window.AndroidBridge.updateWidgetSummary(money(todayExp));}catch(e){}
+    }
+    renderMikoExtras(s,todayExp);
+  }
+
+  /* ── 可爱风格数据联动：猫咪气泡 / 星期条 / 打卡圆点 / 贴纸册 ── */
+  function daySet(){var d={};records.forEach(function(r){if(r.date)d[r.date]=true;});return d;}
+  function streakDays(){
+    var d=daySet(),t=today(),n=0,cur=t;
+    while(d[cur]){n++;var dt=new Date(cur+'T00:00:00');dt.setDate(dt.getDate()-1);
+      cur=dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2)+'-'+('0'+dt.getDate()).slice(-2);}
+    return n;
+  }
+  function renderWeekStrip(){
+    var t=today(),d=new Date(t+'T00:00:00'),wd=(d.getDay()+6)%7;
+    var mon=new Date(d);mon.setDate(d.getDate()-wd);
+    var names=['一','二','三','四','五','六','日'];
+    var html='',dots='',sel=$('date').value||t;
+    for(var i=0;i<7;i++){
+      var cur=new Date(mon);cur.setDate(mon.getDate()+i);
+      var m=cur.getMonth()+1,day=cur.getDate();
+      var ds=cur.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(day<10?'0':'')+day;
+      var isToday=ds===t,isSel=ds===sel;
+      html+='<button type="button" class="week-day'+(isSel?' on':'')+'" data-day="'+ds+'">'
+        +(isToday?'今':names[i])+'<small>'+(isSel?'✓':'')+'</small></button>';
+      dots+='<i class="'+(isSel?'on':'')+'"></i>';
+    }
+    $('weekStrip').innerHTML=html;$('weekDots').innerHTML=dots;
+  }
+  function renderMikoExtras(s,todayExp){
+    var ds=daySet(),streak=streakDays(),monthDays=0;
+    Object.keys(ds).forEach(function(k){if(k.slice(0,7)===s.t.slice(0,7))monthDays++;});
+    $('goalNum').textContent=monthDays;
+    $('heroToday').textContent=money(todayExp);
+    var msg,sub;
+    if(!records.length){
+      msg='账本还是白纸一张呀，先记一笔试试～';sub='点下面的小伙伴，三秒记一笔';
+    }else if(budget.total>0&&s.exp>budget.total){
+      msg='呀！这个月已经超支啦，抱紧钱袋子…';sub='本月共 '+records.length+' 笔 · 记得看看明细';
+    }else if(s.inc>s.exp){
+      msg='哇，这个月攒下 '+money(s.inc-s.exp)+'，小伙伴给你鼓掌！';sub='本月共 '+records.length+' 笔 · 继续保持';
+    }else if(ds[s.t]){
+      msg='今天记过啦，这个习惯真棒呀～';sub='已连续记账 '+streak+' 天 · 共 '+records.length+' 笔';
+    }else{
+      msg='今天也要好好记账哦～';sub='已坚持 '+streak+' 天 · 共 '+records.length+' 笔';
+    }
+    $('bubbleText').textContent=msg;$('bubbleSub').textContent=sub;
+    var talkSp='buzka-kota';
+    if(!records.length)talkSp='buzka-krolika';
+    else if(budget.total>0&&s.exp>budget.total)talkSp='buzka-szopa';
+    else if(!(s.inc>s.exp)&&!ds[s.t])talkSp='buzka-psa';
+    else if(streak>=3)talkSp='buzka-pandy';
+    var talkNode=document.querySelector('[data-art="buzka-krolika"]');
+    if(talkNode&&talkNode.getAttribute('data-sp')!==talkSp){
+      talkNode.setAttribute('data-sp',talkSp);
+      talkNode.innerHTML=ART[talkSp]||ART['buzka-kota'];
+      talkNode.classList.remove('pop-in');void talkNode.offsetWidth;talkNode.classList.add('pop-in');
+    }
+    renderWeekStrip();
+    /* 设置页：月度打卡圆点 + 累计统计 + 贴纸册 */
+    var ym=s.t.slice(0,7),daysInMonth=new Date(Number(ym.slice(0,4)),Number(ym.slice(5)),0).getDate();
+    var dots='';
+    for(var i=1;i<=daysInMonth;i++){
+      var dd=ym+'-'+(i<10?'0':'')+i;
+      dots+='<i class="'+(ds[dd]?'on':'')+'"></i>';
+    }
+    $('checkGrid').innerHTML=dots;
+    $('profileMonth').textContent=ym.slice(0,4)+'年'+Number(ym.slice(5))+'月';
+    $('profileDays').textContent=monthDays+' 天';
+    $('profileQuote').textContent=monthDays?'“已经坚持记账 '+monthDays+' 天啦！”':'“您还完全没开始呢”';
+    var totExp=0,totInc=0,usedCat={};
+    records.forEach(function(r){if(r.direction==='expense')totExp+=r.amount;else totInc+=r.amount;usedCat[r.category]=true;});
+    $('statExp').textContent=money(totExp);$('statInc').textContent=money(totInc);
+    var noteCount=0,tagCount=0,weekend=0;
+    records.forEach(function(r){
+      if(r.note&&r.note.trim())noteCount++;
+      if(r.tags&&r.tags.length)tagCount++;
+      var wd=new Date(r.date.replace(/-/g,'/')).getDay();
+      if(wd===0||wd===6)weekend++;
+    });
+    var stickers=[
+      {n:'第一笔',a:'buzka-kota',ok:records.length>=1},
+      {n:'十笔达人',a:'buzka-psa',ok:records.length>=10},
+      {n:'三十笔',a:'buzka-krolika',ok:records.length>=30},
+      {n:'连续三天',a:'buzka-szopa',ok:streak>=3},
+      {n:'连续七天',a:'buzka-misia',ok:streak>=7},
+      {n:'月度满勤',a:'buzka-pandy',ok:monthDays>=20},
+      {n:'预算小管家',a:'buzka-chomika',ok:budget.total>0&&s.exp<=budget.total},
+      {n:'预算有余',a:'buzka-foki',ok:budget.total>0&&s.exp<=budget.total*0.8},
+      {n:'分类收藏家',a:'cake',ok:Object.keys(usedCat).length>=3},
+      {n:'分类大师',a:'lody-w-rozku',ok:Object.keys(usedCat).length>=5},
+      {n:'攒钱成功',a:'strawberry',ok:s.inc>s.exp},
+      {n:'备注控',a:'teddy',ok:noteCount>=5},
+      {n:'标签达人',a:'balloon',ok:tagCount>=3},
+      {n:'周末也记',a:'kite',ok:weekend>=4},
+      {n:'星光闪闪',a:'star',ok:records.length>=5&&streak>=2}
+    ];
+    var got=0;
+    var lockIco='<svg viewBox="0 0 24 24" fill="none" stroke="#A79F8F" stroke-width="2.6" stroke-linecap="round"><rect x="4.5" y="10" width="15" height="10.5" rx="3"/><path d="M8 10V7.6a4 4 0 0 1 8 0V10"/></svg>';
+    $('stickerGrid').innerHTML=stickers.map(function(st){
+      if(st.ok)got++;
+      return '<div class="sticker'+(st.ok?'':' lock')+'" title="'+(st.ok?'已解锁：':'解锁条件：')+st.n+'">'
+        +art(st.a)+(st.ok?'':'<span class="lock-badge">'+lockIco+'</span>')+'<small>'+st.n+'</small></div>';
+    }).join('');
+    $('stickerCount').textContent=got+' / '+stickers.length;
+  }
+  $('weekStrip').onclick=function(e){
+    var b=closestAttr(e.target,'data-day');if(!b)return;
+    $('date').value=b.getAttribute('data-day');
+    renderWeekStrip();toast('记账日期已切到 '+b.getAttribute('data-day'));
+  };
+
+  /* 记一笔 */
+  function renderAddChips(){
+    var list=cats[activeDir]||[];
+    if(list.indexOf(activeCat)<0)activeCat=list[0];
+    if(payments.indexOf(activePay)<0)activePay=payments[0]||'其他';
+    $('catChips').innerHTML=list.map(function(c){
+      return '<button type="button" class="cat-item'+(c===activeCat?' active':'')+'" data-cat="'+esc(c)+'" style="--cat-color:'+catColor(c)+'">'
+        +'<span class="ico">'+catArt(c)+'</span><span>'+esc(c)+'</span></button>';}).join('');
+    $('payChips').innerHTML=payments.map(function(p){
+      return '<button type="button" class="pay-item'+(p===activePay?' active':'')+'" data-pay="'+esc(p)+'">'
+        +ico(PAY_ICON[p]||PAY_ICON['其他'])+'<span>'+esc(p)+'</span></button>';}).join('');
+    $('tagChips').innerHTML=tags.length?tags.map(function(tg){
+      return '<button type="button" class="tag-chip'+(activeTags.indexOf(tg)>=0?' active':'')+'" data-tag="'+esc(tg)+'">#'+esc(tg)+'</button>';
+    }).join(''):'<span class="label">暂无标签，可在设置中添加</span>';
+    $('dirExpense').className='dir-tab'+(activeDir==='expense'?' active expense-tab':'');
+    $('dirIncome').className='dir-tab'+(activeDir==='income'?' active':'');
+  }
+  function setDir(d){
+    activeDir=d;activeCat=(cats[d]&&cats[d][0])||'其他';
+    renderAddChips();
+  }
+  $('dirExpense').onclick=function(){setDir('expense');};
+  $('dirIncome').onclick=function(){setDir('income');};
+  $('catChips').onclick=function(e){var b=closestAttr(e.target,'data-cat');if(!b)return;
+    activeCat=b.getAttribute('data-cat');renderAddChips();};
+  $('payChips').onclick=function(e){var b=closestAttr(e.target,'data-pay');if(!b)return;
+    activePay=b.getAttribute('data-pay');renderAddChips();};
+  $('tagChips').onclick=function(e){var b=closestAttr(e.target,'data-tag');if(!b)return;
+    var t=b.getAttribute('data-tag'),i=activeTags.indexOf(t);
+    if(i>=0)activeTags.splice(i,1);else activeTags.push(t);
+    renderAddChips();};
+  function resetForm(){
+    editingId=null;activeTags=[];$('amount').value='';$('note').value='';$('date').value=today();
+    $('btnSave').innerHTML='▶ 记下这一笔';
+    $('btnCancelEdit').className='btn btn-ghost btn-sm hidden';
+    renderAddChips();
+  }
+  function fillForm(r){
+    activeDir=r.direction==='income'?'income':'expense';
+    activeCat=r.category;activePay=r.payment;activeTags=(r.tags||[]).slice();
+    $('amount').value=(r.amount/100).toFixed(2);$('date').value=r.date;$('note').value=r.note||'';
+    renderAddChips();
+  }
+  $('btnCancelEdit').onclick=function(){resetForm();toast('已取消编辑');};
+  $('btnSave').onclick=function(){
+    var fen=parseFen($('amount').value);
+    if(!fen){toast('请输入大于 0 的金额');$('amount').focus();return;}
+    var d=$('date').value||today(),pay=activePay,cat=activeCat,dir=activeDir,note=$('note').value.trim();
+    var prev=records.slice();
+    if(editingId){
+      for(var i=0;i<records.length;i++)if(records[i].id===editingId){
+        records[i].date=d;records[i].direction=dir;records[i].amount=fen;
+        records[i].category=cat;records[i].payment=pay;records[i].note=note;records[i].tags=activeTags.slice();
+        break;
+      }
+    }else{
+      records.push({id:uid(),date:d,direction:dir,amount:fen,category:cat,payment:pay,note:note,tags:activeTags.slice()});
+    }
+    save(K_REC,records);
+    if(editingId){resetForm();switchTab('list');}
+    else{$('amount').value='';$('note').value='';activeTags=[];renderAddChips();}
+    refreshAll();
+    buzz(18);burst('save');
+    var btn=$('btnSave');btn.classList.remove('saved');void btn.offsetWidth;btn.classList.add('saved');
+    toast((dir==='expense'?'支出':'收入')+' '+money(fen)+' 已记入账本',function(){
+      records=prev;save(K_REC,records);refreshAll();toast('已撤销这一笔');
+    });
+  };
+  function startEdit(id){
+    var r=null;for(var i=0;i<records.length;i++)if(records[i].id===id){r=records[i];break;}
+    if(!r)return;
+    editingId=id;fillForm(r);switchTab('add');
+    $('btnSave').innerHTML='保存修改';
+    $('btnCancelEdit').className='btn btn-ghost btn-sm';
+    toast('修改后点「保存修改」');
+  }
+  function duplicateRecord(id){
+    var r=null;for(var i=0;i<records.length;i++)if(records[i].id===id){r=records[i];break;}
+    if(!r)return;
+    editingId=null;fillForm(r);switchTab('add');
+    $('btnSave').innerHTML='保存为新的一笔';
+    $('btnCancelEdit').className='btn btn-ghost btn-sm';
+    toast('已复制，确认后保存');
+  }
+
+  /* 组合查询 */
+  function applyPreset(p){
+    activePreset=p;var t=today();
+    if(p==='today'){filter.start=t;filter.end=t;}
+    else if(p==='week'){
+      var wd=(new Date(t+'T00:00:00').getDay()+6)%7; /* 周一为一周起点 */
+      filter.start=shiftDay(t,-wd);filter.end=t;
+    }
+    else if(p==='month'){filter.start=t.slice(0,8)+'01';filter.end=t;}
+    else if(p==='3month'){filter.start=shiftMonth(t,-2).slice(0,8)+'01';filter.end=t;}
+    else if(p==='year'){filter.start=t.slice(0,4)+'-01-01';filter.end=t;}
+    else{filter.start='';filter.end='';}
+    lineHiddenCats={}; /* 切换时间范围后恢复默认全部折线 */
+    syncFilterUI();refreshAll();
+  }
+  function setFilterOpen(open){
+    $('filterMore').className=open?'':'hidden';
+    $('btnFilterToggle').className='toggle-btn'+(open?' active':'');
+  }
+  $('btnFilterToggle').onclick=function(){setFilterOpen($('filterMore').className==='hidden');};
+  function syncFilterUI(){
+    $('fStart').value=filter.start;$('fEnd').value=filter.end;$('fPay').value=filter.pay;
+    $('fCat').value=filter.cat;$('fDir').value=filter.dir;$('fMin').value=filter.min;$('fMax').value=filter.max;
+    $('fKey').value=filter.key;$('fTag').value=filter.tag;$('fSort').value=filter.sort;
+    var pres=$('presets').getElementsByTagName('button');
+    for(var i=0;i<pres.length;i++)pres[i].className=pres[i].getAttribute('data-preset')===activePreset?'preset active':'preset';
+    var ranges=$('chartRangeRow').getElementsByTagName('button');
+    for(var j=0;j<ranges.length;j++)ranges[j].className='range-btn'+(ranges[j].getAttribute('data-range')===activePreset?' active':'');
+    renderActiveChips();
+  }
+  function renderActiveChips(){
+    var items=[];
+    if(filter.pay)items.push(['pay',filter.pay]);
+    if(filter.cat)items.push(['cat',filter.cat]);
+    if(filter.dir)items.push(['dir',filter.dir==='expense'?'仅支出':'仅收入']);
+    if(filter.tag)items.push(['tag','#'+filter.tag]);
+    if(filter.min)items.push(['min','≥ '+filter.min+' 元']);
+    if(filter.max)items.push(['max','≤ '+filter.max+' 元']);
+    if(filter.key)items.push(['key','含「'+filter.key+'」']);
+    if(activePreset==='custom'&&(filter.start||filter.end))
+      items.push(['date',(filter.start||'最早')+' ~ '+(filter.end||'至今')]);
+    $('activeChips').innerHTML=items.length
+      ? items.map(function(it){return '<span class="chip">'+esc(it[1])+'<button type="button" data-clear="'+it[0]+'" aria-label="移除条件">×</button></span>';}).join('')
+      : '<span class="chip" style="border-style:dashed;background:transparent;color:var(--sub)">当前仅按时间段查询</span>';
+  }
+  function fillSelects(){
+    var allCats=[],allTags=[];
+    ['expense','income'].forEach(function(d){(cats[d]||[]).forEach(function(c){if(allCats.indexOf(c)<0)allCats.push(c);});});
+    tags.forEach(function(t){if(allTags.indexOf(t)<0)allTags.push(t);});
+    records.forEach(function(r){(r.tags||[]).forEach(function(t){if(allTags.indexOf(t)<0)allTags.push(t);});});
+    $('fPay').innerHTML='<option value="">全部支付方式</option>'+payments.map(function(p){
+      return '<option value="'+esc(p)+'">'+esc(p)+'</option>';}).join('');
+    $('fCat').innerHTML='<option value="">全部类别</option>'+allCats.map(function(c){
+      return '<option value="'+esc(c)+'">'+esc(c)+'</option>';}).join('');
+    $('fTag').innerHTML='<option value="">全部标签</option>'+allTags.map(function(t){
+      return '<option value="'+esc(t)+'">'+esc(t)+'</option>';}).join('');
+  }
+  function getFiltered(){
+    var minFen=parseFen(filter.min),maxFen=parseFen(filter.max),key=filter.key.trim().toLowerCase();
+    var rows=records.filter(function(r){
+      if(filter.start&&r.date<filter.start)return false;
+      if(filter.end&&r.date>filter.end)return false;
+      if(filter.pay&&r.payment!==filter.pay)return false;
+      if(filter.cat&&r.category!==filter.cat)return false;
+      if(filter.dir&&r.direction!==filter.dir)return false;
+      if(filter.tag&&(r.tags||[]).indexOf(filter.tag)<0)return false;
+      if(minFen&&r.amount<minFen)return false;
+      if(maxFen&&r.amount>maxFen)return false;
+      if(key){var hay=(r.note+' '+r.category+' '+r.payment+' '+(r.tags||[]).join(' ')+' '+(r.amount/100).toFixed(2)).toLowerCase();
+        if(hay.indexOf(key)<0)return false;}
+      return true;
+    });
+    var s=filter.sort;
+    rows.sort(function(a,b){
+      if(s==='date_asc')return a.date===b.date?(a.id-b.id):(a.date<b.date?-1:1);
+      if(s==='amount_desc')return b.amount-a.amount;
+      if(s==='amount_asc')return a.amount-b.amount;
+      return a.date===b.date?(b.id-a.id):(a.date<b.date?1:-1);
+    });
+    return rows;
+  }
+  function scopeText(){
+    var parts=[];
+    parts.push(filter.start||filter.end?((filter.start||'最早')+' ~ '+(filter.end||'至今')):(presets[activePreset]||'全部'));
+    if(filter.pay)parts.push(filter.pay);
+    if(filter.cat)parts.push(filter.cat);
+    if(filter.dir)parts.push(filter.dir==='expense'?'支出':'收入');
+    if(filter.tag)parts.push('#'+filter.tag);
+    if(filter.min)parts.push('≥'+filter.min+'元');
+    if(filter.max)parts.push('≤'+filter.max+'元');
+    if(filter.key)parts.push('含「'+filter.key+'」');
+    return parts.join(' · ');
+  }
+  function batchBar(){
+    var n=Object.keys(batchSelected).length;
+    $('batchBar').className=n||batchMode?'batch-bar':'batch-bar hidden';
+    $('batchCount').textContent='已选 '+n+' 笔';
+  }
+  function renderInsights(rows,exp){
+    var expRows=rows.filter(function(r){return r.direction==='expense'&&r.amount>0;});
+    var maxOne=expRows.slice().sort(function(a,b){return b.amount-a.amount;})[0];
+    var payMap={};expRows.forEach(function(r){payMap[r.payment]=(payMap[r.payment]||0)+r.amount;});
+    var topPay=Object.keys(payMap).sort(function(a,b){return payMap[b]-payMap[a];})[0];
+    var days={};expRows.forEach(function(r){days[r.date]=true;});
+    var dayCount=Object.keys(days).length||1,avg=Math.round(exp/dayCount);
+    /* 月环比：当前时间段 vs 等长上一时间段 */
+    var sDate=filter.start,tDate=filter.end||today();
+    var lastExp=0,note='按当前筛选范围统计';
+    if(sDate&&tDate){
+      var span=Math.round((new Date(tDate+'T00:00:00')-new Date(sDate+'T00:00:00'))/86400000)+1;
+      var prevEnd=shiftMonth(sDate,0);var pe=new Date(sDate+'T00:00:00');pe.setDate(pe.getDate()-1);
+      var ps=new Date(pe);ps.setDate(pe.getDate()-(span-1));
+      function fmt(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+      var a=fmt(ps),b=fmt(pe);
+      records.forEach(function(r){if(r.direction==='expense'&&r.date>=a&&r.date<=b)lastExp+=r.amount;});
+      if(lastExp>0){
+        var pct=Math.round((exp-lastExp)/lastExp*100);
+        note=(pct>=0?'较上期 ↑':'较上期 ↓')+Math.abs(pct)+'%';
+      }else note='上期无支出可对比';
+    }
+    var up=lastExp>0&&exp>=lastExp;
+    $('insightGrid').innerHTML=
+      '<div class="insight-card"><div class="it">日均支出</div><div class="iv num">'+money(avg)+'</div><div class="is">覆盖 '+dayCount+' 个记账日 · '+note+'</div></div>'
+      +'<div class="insight-card '+(up?'up':'down')+'"><div class="it">最大单笔</div><div class="iv num exp">'+(maxOne?money(maxOne.amount):'¥0.00')+'</div><div class="is">'+(maxOne?esc(maxOne.category)+(maxOne.note?' · '+esc(maxOne.note).slice(0,8):''):'暂无支出')+'</div></div>'
+      +'<div class="insight-card"><div class="it">最常用支付</div><div class="iv">'+esc(topPay||'—')+'</div><div class="is">'+esc(topPay?money(payMap[topPay])+' · 占 '+Math.round(payMap[topPay]/Math.max(1,exp)*100)+'%':'暂无数据')+'</div></div>'
+      +'<div class="insight-card"><div class="it">筛选命中</div><div class="iv num">'+rows.length+' 笔</div><div class="is">支出 '+money(exp)+' · 结余 '+money(rows.reduce(function(a,r){return a+(r.direction==='income'?r.amount:-r.amount);},0))+'</div></div>';
+  }
+  function renderMonthCompare(){
+    var t=today(),yms=[],exp=[],inc=[],rows=getFiltered();
+    for(var i=5;i>=0;i--){
+      var m=shiftMonth(t.slice(0,8)+'01',-i).slice(0,7);
+      var e=0,n=0;
+      rows.forEach(function(r){if(r.date.slice(0,7)===m){if(r.direction==='expense')e+=r.amount;else n+=r.amount;}});
+      yms.push(m);exp.push(e);inc.push(n);
+    }
+    var maxV=Math.max.apply(null,exp.concat(inc).concat([1]));
+    var W=360,H=176,L=30,R=8,T=12,B=30,pw=W-L-R,ph=H-T-B,gap=pw/6,bw=18,svg='';
+    for(var g=0;g<=2;g++){
+      var gy=T+ph*g/2;
+      svg+='<line x1="'+L+'" y1="'+gy.toFixed(1)+'" x2="'+(W-R)+'" y2="'+gy.toFixed(1)+'" stroke="var(--line)" stroke-dasharray="3 4"/>';
+      svg+='<text x="'+(L-4)+'" y="'+(gy+3).toFixed(1)+'" text-anchor="end" font-size="9" fill="var(--sub)">'+Math.round(maxV*(2-g)/2/100)+'</text>';
+    }
+    yms.forEach(function(m,i){
+      var cx=L+gap*(i+.5),eH=exp[i]/maxV*ph,nH=inc[i]/maxV*ph;
+      svg+='<rect class="grow-bar" x="'+(cx-bw-2).toFixed(1)+'" y="'+(T+ph-eH).toFixed(1)+'" width="'+bw+'" height="'+Math.max(2,eH).toFixed(1)+'" rx="6" fill="var(--expense)"><title>'+m+' 支出 '+money(exp[i])+'</title></rect>';
+      svg+='<rect class="grow-bar" x="'+(cx+2).toFixed(1)+'" y="'+(T+ph-nH).toFixed(1)+'" width="'+bw+'" height="'+Math.max(2,nH).toFixed(1)+'" rx="6" fill="var(--income)"><title>'+m+' 收入 '+money(inc[i])+'</title></rect>';
+      svg+='<text x="'+cx.toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--sub)">'+m.slice(5)+'月</text>';
+    });
+    var sum6=exp.reduce(function(a,b){return a+b;},0);
+    var sumInc6=inc.reduce(function(a,b){return a+b;},0);
+    if(!sum6&&!sumInc6){$('monthCmpMeta').textContent='—';$('monthCmpWrap').innerHTML=emptyChart('month');return;}
+    $('monthCmpMeta').textContent='6 个月支出 '+money(sum6);
+    $('monthCmpWrap').innerHTML='<svg class="chart" viewBox="0 0 '+W+' '+H+'">'+svg+'</svg>'
+      +'<div class="chart-note"><span style="color:var(--expense)">■ 支出</span>　<span style="color:var(--income)">■ 收入</span>　单位：元 · 小熊把六个月的蜂蜜都摆好了</div>';
+  }
+  function renderList(){
+    var rows=getFiltered(),exp=0,inc=0;
+    rows.forEach(function(r){if(r.direction==='expense')exp+=r.amount;else inc+=r.amount;});
+    $('sumExp').textContent=money(exp);$('sumInc').textContent=money(inc);$('sumNet').textContent=money(inc-exp);
+    $('filterCount').textContent='命中 '+rows.length+' 笔';
+    renderInsights(rows,exp);
+    $('chartScope').textContent='当前筛选：'+scopeText();
+    batchBar();
+    if(!rows.length){$('listCard').innerHTML='<div class="empty">'+art('maly-kot-z-klebkiem')+'<div>小猫翻了翻，这里还没有记录哦</div></div>';return;}
+    var html='',curDate='',byAmount=filter.sort==='amount_desc'||filter.sort==='amount_asc';
+    rows.forEach(function(r){
+      if(!byAmount&&r.date!==curDate){
+        var dayExp=0,dayInc=0;
+        rows.forEach(function(x){if(x.date===r.date){if(x.direction==='expense')dayExp+=x.amount;else dayInc+=x.amount;}});
+        curDate=r.date;
+        var d=new Date(r.date+'T00:00:00');
+        html+='<div class="day-head"><span class="d-left"><span class="day-num serif">'+esc(r.date.slice(8))+'</span>'
+          +'<span class="day-meta">'+esc(r.date.slice(0,7))+' · '+WEEK[d.getDay()]+'</span></span>'
+          +'<span class="day-sum num">支 '+money(dayExp)+(dayInc?' / 收 '+money(dayInc):'')+'</span></div>';
+      }
+      var tagTxt=(r.tags||[]).length?'<span class="tag-mark">#'+(r.tags||[]).map(esc).join(' #')+'</span> · ':'';
+      if(r.direction==='expense'&&budget.cats&&budget.cats[r.category]){
+        var catSpent=0,ymNow=r.date.slice(0,7);
+        records.forEach(function(x){if(x.direction==='expense'&&x.category===r.category&&x.date.slice(0,7)===ymNow)catSpent+=x.amount;});
+        if(catSpent>budget.cats[r.category])tagTxt='<span class="tag-mark" style="color:var(--expense)">⚠ 超预算</span> · '+tagTxt;
+      }
+      html+='<div class="rec" data-id="'+esc(r.id)+'">'
+        +(batchMode?'<button type="button" class="check'+(batchSelected[r.id]?' on':'')+'" data-op="check" data-id="'+esc(r.id)+'" aria-label="选择">✓</button>':'')
+        +'<span class="ico">'+catArt(r.category)+'</span>'
+        +'<div class="info"><div class="t1">'+esc(r.category)+(r.note?' · '+esc(r.note):'')+'</div>'
+        +'<div class="t2">'+tagTxt+esc(r.payment)+' · '+(r.direction==='expense'?'支出':'收入')+(byAmount?' · '+esc(r.date):'')+'</div></div>'
+        +'<div class="amt num '+(r.direction==='expense'?'exp':'inc')+'">'+(r.direction==='expense'?'-':'+')+money(r.amount)+'</div>'
+        +'<div class="ops">'
+        +'<button type="button" class="op" data-op="edit" aria-label="编辑">'+OPS.edit+'</button>'
+        +'<button type="button" class="op" data-op="copy" aria-label="复制">'+OPS.copy+'</button>'
+        +'<button type="button" class="op" data-op="del" aria-label="删除">'+OPS.del+'</button></div></div>';
+    });
+    $('listCard').innerHTML=html;
+  }
+
+  /* 图表（纯 SVG） */
+  function aggBy(rows,keyFn){var map={};rows.forEach(function(r){var k=keyFn(r);map[k]=(map[k]||0)+r.amount;});
+    return Object.keys(map).map(function(k){return {name:k,value:map[k]};}).sort(function(a,b){return b.value-a.value;});}
+  var CHART_VOICE={
+    pie:{art:'buzka-kota',empty:'盘子还空空的，小橘猫抱着饭碗等第一笔记录～'},
+    bar:{art:'buzka-chomika',empty:'暂时没有数据，小仓鼠抱着橡树籽等着记录呢～'},
+    line:{art:'buzka-foki',empty:'海面还平平的，小海豹趴在浮冰上等第一笔记录～'},
+    month:{art:'buzka-misia',empty:'蜜罐还空空的，小熊抱着蜂蜜罐等第一笔记录呢～'}
+  };
+  function emptyChart(k){var v=CHART_VOICE[k]||CHART_VOICE.pie;
+    return '<div class="empty">'+art(v.art)+'<div>'+v.empty+'</div></div>';}
+  function pieSlice(cx,cy,r,a1,a2){
+    var x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1),x2=cx+r*Math.cos(a2),y2=cy+r*Math.sin(a2);
+    var large=(a2-a1)>Math.PI?1:0;
+    return 'M '+x1.toFixed(2)+' '+y1.toFixed(2)+' A '+r+' '+r+' 0 '+large+' 1 '+x2.toFixed(2)+' '+y2.toFixed(2);
+  }
+  function renderPie(rows){
+    var data=aggBy(rows,function(r){return r.category;});
+    if(!data.length){$('pieTotal').textContent='—';$('pieWrap').innerHTML=emptyChart('pie');return;}
+    var total=0;data.forEach(function(d){total+=d.value;});
+    $('pieTotal').textContent='合计 '+money(total);
+    var cx=110,cy=110,r=86,ang=-Math.PI/2,svg='';
+    svg+='<circle cx="'+cx+'" cy="'+cy+'" r="97" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="2 4"/>';
+    if(data.length===1){svg+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="'+COLORS[0]+'" stroke-width="24"/>';}
+    else{data.forEach(function(d,i){var step=d.value/total*Math.PI*2,a2=ang+step;
+      svg+='<path d="'+pieSlice(cx,cy,r,ang,a2)+'" fill="none" stroke="'+COLORS[i%COLORS.length]+'" stroke-width="24" stroke-linecap="butt"><title>'+esc(d.name)+' '+money(d.value)+'</title></path>';
+      ang=a2;});}
+    svg+='<text x="'+cx+'" y="'+(cy-14)+'" text-anchor="middle" font-size="11" fill="var(--sub)">合计 · '+rows.length+' 笔</text>';
+    svg+='<text x="'+cx+'" y="'+(cy+13)+'" text-anchor="middle" font-family="var(--font-display)" font-size="21" font-weight="700" fill="var(--text)">'+esc(money(total))+'</text>';
+    var legend=data.map(function(d,i){
+      return '<span class="item"><span class="sw" style="background:'+COLORS[i%COLORS.length]+'"></span>'
+        +'<span class="nm">'+esc(d.name)+'</span><span class="pct num">'+Math.round(d.value/total*100)+'%</span>'
+        +'<span class="vl num">'+money(d.value)+'</span></span>';}).join('');
+    var top=data[0];
+    $('pieWrap').innerHTML='<svg class="chart" viewBox="0 0 220 220" style="max-width:220px;margin:0 auto">'+svg+'</svg>'
+      +'<div class="legend">'+legend+'</div>'
+      +'<div class="chart-note">占比最高：'+esc(top.name)+' '+money(top.value)+'（'+Math.round(top.value/total*100)+'%）· 小橘猫把最大块留给它</div>';
+  }
+  function renderBar(rows){
+    var data=aggBy(rows,function(r){return r.payment;});
+    if(!data.length){$('barWrap').innerHTML=emptyChart('bar');return;}
+    var max=data[0].value,rowH=40,H=data.length*rowH+8,labelW=62,barMax=188,svg='';
+    svg+='<line x1="'+labelW+'" y1="'+(H-6)+'" x2="'+(labelW+barMax)+'" y2="'+(H-6)+'" stroke="var(--line)" stroke-width="1"/>';
+    svg+='<text x="'+labelW+'" y="'+(H+1)+'" font-size="9" fill="var(--sub)">0</text>';
+    svg+='<text x="'+(labelW+barMax)+'" y="'+(H+1)+'" text-anchor="end" font-size="9" fill="var(--sub)">'+Math.round(max/100)+' 元</text>';
+    data.forEach(function(d,i){
+      var y=i*rowH+8,w=Math.max(3,d.value/max*barMax),color=COLORS[i%COLORS.length];
+      svg+='<text x="0" y="'+(y+13)+'" font-size="12" font-weight="600" fill="var(--text)">'+esc(d.name)+'</text>';
+      svg+='<rect x="'+labelW+'" y="'+(y+1)+'" width="'+barMax+'" height="16" rx="4" fill="var(--card-2)"/>';
+      svg+='<rect x="'+labelW+'" y="'+(y+1)+'" width="'+w.toFixed(1)+'" height="16" rx="4" fill="'+color+'"><title>'+esc(d.name)+' '+money(d.value)+'</title></rect>';
+      svg+='<text x="'+(labelW+barMax+7)+'" y="'+(y+13)+'" font-size="11.5" font-weight="700" fill="var(--text)">'+esc(money(d.value))+'</text>';
+    });
+    $('barWrap').innerHTML='<svg class="chart" viewBox="0 0 360 '+(H+8)+'">'+svg+'</svg>'
+      +'<div class="chart-note">最常用：'+esc(data[0].name)+' '+money(data[0].value)+'，共 '+data.length+' 种 · 小仓鼠把橡果分得整整齐齐</div>';
+  }
+  function renderLine(rows){
+    if(!rows.length){$('lineUnit').textContent='—';$('lineWrap').innerHTML=emptyChart('line');return;}
+    var minD=filter.start||rows[rows.length-1].date,maxD=filter.end||rows[0].date;
+    var isDay=(maxD&&minD&&(new Date(maxD+'T00:00:00')-new Date(minD+'T00:00:00'))/86400000<=45);
+    var keyFn=function(r){return isDay?r.date:r.date.slice(0,7);};
+    var keySet={},catTotals={},cell={};
+    rows.forEach(function(r){
+      var k=keyFn(r),id=k+'\u0001'+r.category;
+      keySet[k]=1;
+      catTotals[r.category]=(catTotals[r.category]||0)+r.amount;
+      cell[id]=(cell[id]||0)+r.amount;
+    });
+    var keys=Object.keys(keySet).sort();
+    var catsSorted=Object.keys(catTotals).sort(function(a,b){return catTotals[b]-catTotals[a];});
+    var visible=catsSorted.filter(function(c){return !lineHiddenCats[c];});
+    $('lineUnit').textContent=(isDay?'按日':'按月')+' · '+visible.length+'/'+catsSorted.length+' 类';
+    var W=360,H=190,L=42,R=10,T=14,B=30,pw=W-L-R,ph=H-T-B;
+    var maxV=0;
+    keys.forEach(function(k){var sum=0;visible.forEach(function(c){sum+=(cell[k+'\u0001'+c]||0);});if(sum>maxV)maxV=sum;});
+    if(maxV<=0)maxV=1;
+    var svg='';
+    for(var g=0;g<=3;g++){
+      var gy=T+ph*g/3,val=maxV*(3-g)/3;
+      svg+='<line x1="'+L+'" y1="'+gy.toFixed(1)+'" x2="'+(W-R)+'" y2="'+gy.toFixed(1)+'" stroke="var(--line)" stroke-width="0.8" stroke-dasharray="3 4"/>';
+      svg+='<text x="'+(L-5)+'" y="'+(gy+3.5).toFixed(1)+'" text-anchor="end" font-size="9.5" fill="var(--sub)">'+Math.round(val/100)+'</text>';
+    }
+    var step=keys.length>1?pw/(keys.length-1):0;
+    var xAt=function(i){return keys.length>1?(L+i*step):(L+pw/2);};
+    var best={v:0,c:'',k:''};
+    catsSorted.forEach(function(c,ci){
+      if(lineHiddenCats[c])return;
+      var color=COLORS[ci%COLORS.length];
+      var pts=[];
+      keys.forEach(function(k,i){
+        var v=cell[k+'\u0001'+c]||0;
+        pts.push({x:xAt(i),y:T+ph-(v/maxV)*ph,k:k,v:v});
+        if(v>best.v)best={v:v,c:c,k:k};
+      });
+      if(pts.length>1){
+        var line='M '+pts[0].x.toFixed(1)+' '+pts[0].y.toFixed(1);
+        for(var j=1;j<pts.length;j++)line+=' L '+pts[j].x.toFixed(1)+' '+pts[j].y.toFixed(1);
+        svg+='<path d="'+line+'" fill="none" stroke="'+color+'" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>';
+      }
+      pts.forEach(function(p){
+        if(p.v<=0)return;
+        svg+='<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="3.2" fill="'+color+'" stroke="var(--card)" stroke-width="1.4"><title>'+esc(c)+' · '+esc(p.k)+' '+money(p.v)+'</title></circle>';
+      });
+    });
+    var skip=Math.max(1,Math.ceil(keys.length/6)),labelIdx=[];
+    for(var li=0;li<keys.length;li+=skip)labelIdx.push(li);
+    if(labelIdx.length&&labelIdx[labelIdx.length-1]!==keys.length-1){
+      if(keys.length-1-labelIdx[labelIdx.length-1]<skip)labelIdx.pop();
+      labelIdx.push(keys.length-1);
+    }
+    labelIdx.forEach(function(i){
+      var anchor=i===keys.length-1?'end':(i===0?'start':'middle');
+      svg+='<text x="'+xAt(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="'+anchor+'" font-size="9.5" fill="var(--sub)">'+esc(keys[i].slice(5))+'</text>';
+    });
+    var legend=catsSorted.map(function(c,i){
+      var off=lineHiddenCats[c]?' off':'';
+      return '<span class="item'+off+'" data-linecat="'+esc(c)+'"><span class="sw" style="background:'+COLORS[i%COLORS.length]+'"></span>'
+        +'<span class="nm">'+esc(c)+'</span><span class="vl num">'+money(catTotals[c])+'</span></span>';}).join('');
+    var note=visible.length
+      ? (best.v?'最高：'+esc(best.c)+' '+esc(best.k)+' '+money(best.v)+' · ':'')+'纵轴单位：元 · 小海豹一路数着浪花'
+      : '折线都藏起来啦，点下方类别或「重置」，小海豹再把它们浮出来～';
+    $('lineWrap').innerHTML='<svg class="chart" viewBox="0 0 '+W+' '+H+'">'+svg+'</svg>'
+      +'<div class="line-toolbar"><span>点类别，跟着小海豹看折线起伏</span><button type="button" class="line-reset" data-linereset="1">重置</button></div>'
+      +'<div class="legend line-legend">'+legend+'</div>'
+      +'<div class="chart-note">'+note+'</div>';
+  }
+  function renderCharts(){
+    var rows=getFiltered().filter(function(r){return r.direction===chartDir;});
+    renderPie(rows);renderBar(rows);renderLine(rows);renderMonthCompare();
+    var btns=document.querySelectorAll('[data-cdir]');
+    for(var i=0;i<btns.length;i++)btns[i].className='dir-tab'+(btns[i].getAttribute('data-cdir')===chartDir?' active expense-tab':'');
+  }
+  function refreshAll(){fillSelects();syncFilterUI();renderHero();renderList();renderCharts();renderSettingsSubs();}
+
+  /* 事件：筛选、批量、明细操作 */
+  var bindMap={fStart:'start',fEnd:'end',fPay:'pay',fCat:'cat',fDir:'dir',fMin:'min',fMax:'max',fKey:'key',fTag:'tag',fSort:'sort'};
+  Object.keys(bindMap).forEach(function(id){$(id).oninput=$(id).onchange=function(){
+    filter[bindMap[id]]=$(id).value;if(bindMap[id]==='sort')save(K_SORT,filter.sort);
+    activePreset='custom';refreshAll();};});
+  $('presets').onclick=function(e){var b=closestAttr(e.target,'data-preset');if(b)applyPreset(b.getAttribute('data-preset'));};
+  $('activeChips').onclick=function(e){
+    var b=closestAttr(e.target,'data-clear');if(!b)return;
+    var k=b.getAttribute('data-clear');
+    if(k==='date'){filter.start='';filter.end='';activePreset='all';}else filter[k]='';
+    syncFilterUI();refreshAll();
+  };
+  $('btnResetFilter').onclick=function(){
+    filter={start:'',end:'',pay:'',cat:'',dir:'',min:'',max:'',key:'',tag:'',sort:filter.sort};
+    applyPreset('all');
+  };
+  $('btnGoCharts').onclick=function(){switchTab('charts');};
+  $('btnEditFilter').onclick=function(){switchTab('list');};
+  $('chartRangeRow').onclick=function(e){var b=closestAttr(e.target,'data-range');if(b)applyPreset(b.getAttribute('data-range'));};
+  $('lineWrap').onclick=function(e){
+    var rows=getFiltered().filter(function(r){return r.direction===chartDir;});
+    if(closestAttr(e.target,'data-linereset')){lineHiddenCats={};renderLine(rows);return;}
+    var b=closestAttr(e.target,'data-linecat');if(!b)return;
+    var c=b.getAttribute('data-linecat');
+    if(lineHiddenCats[c])delete lineHiddenCats[c];else lineHiddenCats[c]=1;
+    renderLine(rows);
+  };
+  var cBtns=document.querySelectorAll('[data-cdir]');
+  for(var ci=0;ci<cBtns.length;ci++)cBtns[ci].onclick=function(){
+    chartDir=this.getAttribute('data-cdir');lineHiddenCats={};renderCharts();};
+  $('btnBatch').onclick=function(){batchMode=!batchMode;batchSelected={};$('btnBatch').textContent=batchMode?'退出批量':'批量管理';renderList();};
+  $('btnBatchExit').onclick=function(){batchMode=false;batchSelected={};$('btnBatch').textContent='批量管理';renderList();};
+  $('btnBatchAll').onclick=function(){
+    var rows=getFiltered(),all=rows.every(function(r){return batchSelected[r.id];});
+    rows.forEach(function(r){if(all)delete batchSelected[r.id];else batchSelected[r.id]=true;});
+    renderList();
+  };
+  $('btnBatchDel').onclick=function(){
+    var ids=Object.keys(batchSelected);
+    if(!ids.length){toast('请先选择记录');return;}
+    confirmDialog('删除 '+ids.length+' 笔记录？','删除后可在提示条中点「撤销」恢复。',function(){
+      var prev=records.slice();
+      records=records.filter(function(r){return !batchSelected[r.id];});
+      save(K_REC,records);batchSelected={};batchMode=false;$('btnBatch').textContent='批量管理';
+      buzz(14);refreshAll();
+      toast('已删除 '+ids.length+' 笔',function(){records=prev;save(K_REC,records);refreshAll();toast('已恢复');});
+    });
+  };
+  $('listCard').onclick=function(e){
+    var b=closestAttr(e.target,'data-op');if(!b)return;
+    var row=closestAttr(b,'data-id');if(!row)return;
+    var id=row.getAttribute('data-id'),op=b.getAttribute('data-op');
+    if(op==='check'){if(batchSelected[id])delete batchSelected[id];else batchSelected[id]=true;renderList();return;}
+    if(op==='edit'){startEdit(id);return;}
+    if(op==='copy'){duplicateRecord(id);return;}
+    if(op==='del'){
+      confirmDialog('删除这条记录？','删除后可在提示条中点「撤销」恢复。',function(){
+        var prev=records.slice();
+        records=records.filter(function(r){return r.id!==id;});save(K_REC,records);
+        buzz(14);refreshAll();
+        toast('已删除',function(){records=prev;save(K_REC,records);refreshAll();toast('已恢复');});
+      });
+    }
+  };
+
+  /* 设置页 */
+  function renderSettingsSubs(){
+    $('setBudgetSub').textContent=budget.total>0?'每月 '+money(budget.total)+' · 超支会标红':'未设置，点此设定';
+    $('setManageSub').textContent='支出 '+((cats.expense||[]).length)+' 类 · 收入 '+((cats.income||[]).length)+' 类 · '+payments.length+' 种支付';
+    $('setTagsSub').textContent=tags.length+' 个标签';
+    $('setRecurringSub').textContent=recurRules.length?recurRules.length+' 条周期规则':'房租、工资、订阅等到期自动入账';
+  }
+  $('btnSettings').onclick=function(){switchTab('settings');};
+  $('setBudget').onclick=openBudgetModal;
+  function openBudgetModal(){
+    $('modalRoot').innerHTML='<div class="mask"><div class="modal"><h3>月度预算</h3>'
+      +'<p>按自然月统计支出，进度显示在首页对账单下方。填 0 或清空表示不设预算。</p>'
+      +'<div class="field"><span class="label">每月总预算（元）</span><input id="bTotal" type="text" inputmode="decimal" placeholder="如 3000" value="'+(budget.total?(budget.total/100).toFixed(2):'')+'"></div>'
+      +'<div class="field"><span class="label">分类预算（选填，单类超支会在明细提醒）</span></div>'
+      +'<div class="filter-grid">'+(cats.expense||[]).map(function(c){
+        var v=(budget.cats&&budget.cats[c])?(budget.cats[c]/100).toFixed(0):'';
+        return '<div><span class="label">'+esc(c)+'</span><input data-bcat="'+esc(c)+'" type="text" inputmode="decimal" placeholder="不限" value="'+v+'"></div>';
+      }).join('')+'</div>'
+      +'<div class="btn-row"><button class="btn btn-ghost" id="bCancel">取消</button><button class="btn" id="bSave">保存预算</button></div></div></div>';
+    $('bCancel').onclick=closeModal;
+    $('bSave').onclick=function(){
+      var fen=parseFen($('bTotal').value),bc={};
+      var inputs=$('modalRoot').querySelectorAll('[data-bcat]');
+      for(var i=0;i<inputs.length;i++){var f=parseFen(inputs[i].value);if(f)bc[inputs[i].getAttribute('data-bcat')]=f;}
+      budget={total:fen,cats:bc};save(K_BUDGET,budget);closeModal();toast(fen||Object.keys(bc).length?'预算已保存':'已取消预算');refreshAll();
+    };
+  }
+  $('setManage').onclick=openManageModal;
+  function openManageModal(){
+    function rowsHtml(list,group){
+      return list.map(function(x,i){
+        var ak=(group==='pay')?null:(catArts[x]||ART_MAP[x]||'sklep');
+        return '<div class="mgr-row">'+(ak?'<button type="button" class="pick-art" data-pick="'+esc(x)+'" title="为「'+esc(x)+'」选插画">'+art(ak)+'</button>':'')
+          +'<span class="name">'+esc(x)+'</span>'
+          +'<button type="button" class="del" data-group="'+group+'" data-i="'+i+'" aria-label="删除">×</button></div>';}).join('');
+    }
+    $('modalRoot').innerHTML='<div class="mask"><div class="modal" id="mDialog"><h3>分类与支付方式</h3>'
+      +'<p>删除后，已有记录仍保留原名称，不会被改动。</p>'
+      +'<div class="mgr-sec"><span class="label">支出分类</span>'+rowsHtml(cats.expense,'expense')
+      +'<div class="mgr-add"><input id="addExp" placeholder="新增支出分类"><button class="btn btn-sm" data-add="expense">添加</button></div></div>'
+      +'<div class="mgr-sec"><span class="label">收入分类</span>'+rowsHtml(cats.income,'income')
+      +'<div class="mgr-add"><input id="addInc" placeholder="新增收入分类"><button class="btn btn-sm" data-add="income">添加</button></div></div>'
+      +'<div class="mgr-sec"><span class="label">支付方式</span>'+rowsHtml(payments,'pay')
+      +'<div class="mgr-add"><input id="addPay" placeholder="新增支付方式"><button class="btn btn-sm" data-add="pay">添加</button></div></div>'
+      +'<div class="btn-row"><button class="btn" id="mDone">完成</button></div></div></div>';
+    $('mDone').onclick=function(){closeModal();refreshAll();};
+    $('mDialog').onclick=function(e){
+      var pk=closestAttr(e.target,'data-pick');
+      if(pk){openArtPicker(pk.getAttribute('data-pick'));return;}
+      var del=closestAttr(e.target,'data-group');
+      if(del){
+        var g=del.getAttribute('data-group'),i=Number(del.getAttribute('data-i'));
+        var arr=g==='pay'?payments:cats[g];
+        if(arr.length<=1){toast('至少保留一项');return;}
+        arr.splice(i,1);
+        save(g==='pay'?K_PAY:K_CAT,g==='pay'?payments:cats);
+        openManageModal();refreshAll();return;
+      }
+      var add=closestAttr(e.target,'data-add');
+      if(add){
+        var g2=add.getAttribute('data-add'),inp=$(g2==='pay'?'addPay':(g2==='expense'?'addExp':'addInc'));
+        var val=inp.value.trim();if(!val){toast('请输入名称');return;}
+        var arr2=g2==='pay'?payments:cats[g2];
+        if(arr2.indexOf(val)>=0){toast('已存在');return;}
+        arr2.push(val);save(g2==='pay'?K_PAY:K_CAT,g2==='pay'?payments:cats);
+        openManageModal();refreshAll();
+      }
+    };
+  }
+  function openArtPicker(name){
+    var cur=catArts[name]||ART_MAP[name]||'sklep';
+    $('modalRoot').innerHTML='<div class="mask"><div class="modal" id="mArt"><h3>给「'+esc(name)+'」选插画</h3>'
+      +'<p>来自 Pastelki 儿童绘本插画库（MIT），挑一只喜欢的小伙伴或物件。</p>'
+      +'<div class="art-pick">'+ART_OPTIONS.map(function(k){
+        return '<button type="button" class="art-opt'+(k===cur?' on':'')+'" data-artkey="'+k+'">'+art(k)+'<span>'+esc(ART_LABELS[k]||k)+'</span></button>';
+      }).join('')+'</div>'
+      +'<div class="btn-row"><button class="btn" id="mDone">完成</button></div></div></div>';
+    $('mDone').onclick=function(){closeModal();refreshAll();};
+    $('mArt').onclick=function(e){
+      var b=closestAttr(e.target,'data-artkey');if(!b)return;
+      catArts[name]=b.getAttribute('data-artkey');save(K_CATART,catArts);
+      buzz(10);openArtPicker(name);refreshAll();
+    };
+  }
+  $('setTags').onclick=$('btnManageTags').onclick=openTagsModal;
+  function openTagsModal(){
+    $('modalRoot').innerHTML='<div class="mask"><div class="modal" id="mDialog"><h3>标签管理</h3>'
+      +'<p>一条记录可挂多个标签，用于「明细查询」中的组合筛选。</p>'
+      +'<div class="mgr-sec">'+tags.map(function(t,i){
+        return '<div class="mgr-row"><span class="name">#'+esc(t)+'</span><button type="button" class="del" data-deltag="'+i+'">×</button></div>';}).join('')
+      +'<div class="mgr-add"><input id="addTag" placeholder="新增标签，如：团建"><button class="btn btn-sm" id="btnAddTag">添加</button></div></div>'
+      +'<div class="btn-row"><button class="btn" id="mDone">完成</button></div></div></div>';
+    $('mDone').onclick=function(){closeModal();refreshAll();};
+    $('btnAddTag').onclick=function(){
+      var v=$('addTag').value.trim();if(!v){toast('请输入标签名');return;}
+      if(tags.indexOf(v)>=0){toast('已存在');return;}
+      tags.push(v);save(K_TAGS,tags);openTagsModal();refreshAll();
+    };
+    $('mDialog').onclick=function(e){
+      var d=closestAttr(e.target,'data-deltag');
+      if(d){tags.splice(Number(d.getAttribute('data-deltag')),1);save(K_TAGS,tags);openTagsModal();refreshAll();}
+    };
+  }
+  $('setRecurring').onclick=openRecurModal;
+  function openRecurModal(){
+    var allCats=[];['expense','income'].forEach(function(d){(cats[d]||[]).forEach(function(c){if(allCats.indexOf(c)<0)allCats.push(c);});});
+    var list=recurRules.length?recurRules.map(function(r,i){
+      return '<div class="mgr-row"><span class="name">'+esc(r.name)+' · '+money(r.amount)+' · 每月'+r.day+'日'
+        +(r.lastDone?' · 已入账'+esc(r.lastDone.slice(5)):'')+'</span>'
+        +'<button type="button" class="del" data-delrule="'+i+'" aria-label="删除">×</button></div>';}).join('')
+      :'<div class="help-box" style="margin-bottom:12px">还没有周期规则。添加后，每月到期打开 App 会自动记入一笔，可在明细里修改或删除。</div>';
+    $('modalRoot').innerHTML='<div class="mask"><div class="modal" id="mDialog"><h3>周期账单</h3><p>适合房租、工资、固定订阅等每月重复的项目。</p>'
+      +'<div class="mgr-sec">'+list+'</div>'
+      +'<div class="mgr-sec"><span class="label">新增规则</span>'
+      +'<div class="filter-grid" style="margin-bottom:8px">'
+      +'<div><input id="rName" placeholder="名称，如：房租"></div>'
+      +'<div><input id="rAmount" inputmode="decimal" placeholder="金额（元）"></div>'
+      +'<div><select id="rDir"><option value="expense">支出</option><option value="income">收入</option></select></div>'
+      +'<div><select id="rCat">'+allCats.map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+'</option>';}).join('')+'</select></div>'
+      +'<div><select id="rPay">'+payments.map(function(p){return '<option value="'+esc(p)+'">'+esc(p)+'</option>';}).join('')+'</select></div>'
+      +'<div><input id="rDay" type="number" min="1" max="28" value="1" placeholder="每月几号"></div></div>'
+      +'<button class="btn btn-sm" id="btnAddRule">添加规则</button></div>'
+      +'<div class="btn-row"><button class="btn" id="mDone">完成</button></div></div></div>';
+    $('mDone').onclick=function(){closeModal();refreshAll();};
+    $('btnAddRule').onclick=function(){
+      var fen=parseFen($('rAmount').value),nm=$('rName').value.trim(),day=Math.min(28,Math.max(1,parseInt($('rDay').value,10)||1));
+      if(!nm||!fen){toast('请填写名称和金额');return;}
+      recurRules.push({id:uid(),name:nm,amount:fen,direction:$('rDir').value,category:$('rCat').value,
+        payment:$('rPay').value,day:day,lastDone:''});
+      save(K_RECUR,recurRules);openRecurModal();refreshAll();
+    };
+    $('mDialog').onclick=function(e){
+      var d=closestAttr(e.target,'data-delrule');
+      if(d){recurRules.splice(Number(d.getAttribute('data-delrule')),1);save(K_RECUR,recurRules);openRecurModal();refreshAll();}
+    };
+  }
+  function checkRecurring(){
+    if(!recurRules.length)return;
+    var t=today(),ym=t.slice(0,7),day=Number(t.slice(8)),added=0;
+    recurRules.forEach(function(r){
+      if(r.lastDone===ym||day<r.day)return;
+      records.push({id:uid(),date:ym+'-'+(r.day<10?'0':'')+r.day,direction:r.direction,
+        amount:r.amount,category:r.category,payment:r.payment,note:r.name,tags:[]});
+      r.lastDone=ym;added++;
+    });
+    if(added){save(K_REC,records);save(K_RECUR,recurRules);toast('已自动记入 '+added+' 笔周期账单');}
+  }
+  $('setWidget').onclick=function(){
+    $('modalRoot').innerHTML='<div class="mask"><div class="modal"><h3>桌面小组件 · 速记</h3>'
+      +'<div class="help-box">在手机桌面长按空白处 → 添加小组件 → 找到「轻记账 · 速记」，即可在桌面显示今日支出，并一键选择餐饮 / 交通 / 购物 / 其他快速记账。<br><br>点击分类后会打开本 App 并预选该类别，输入金额保存即可；顶部「轻记账 · 今日支出」可直达记账页。</div>'
+      +'<div class="btn-row"><button class="btn" id="mDone">知道了</button></div></div></div>';
+    $('mDone').onclick=closeModal;
+  };
+
+  /* 备份 / 恢复（Download 落盘 + CSV / JSON 导入） */
+  function csvText(){
+    var head='date,direction,amount,unit,type,payment,note,tags';
+    var lines=records.map(function(r){var cells=[r.date,r.direction,(r.amount/100).toFixed(2),'CNY',r.category,r.payment,r.note||'',(r.tags||[]).join('|')];
+      return cells.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(',');});
+    return '\ufeff'+head+'\n'+lines.join('\n');
+  }
+  function copyText(txt){
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){toast('已复制到剪贴板');},function(){fallbackCopy(txt);});
+    }else fallbackCopy(txt);
+  }
+  function fallbackCopy(txt){var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);
+    ta.select();try{document.execCommand('copy');toast('已复制到剪贴板');}catch(e){toast('复制失败，请手动选择');}
+    document.body.removeChild(ta);}
+  function stamp(){var d=new Date();return ''+d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2);}
+  function exportFile(kind){
+    var txt=kind==='csv'?csvText():JSON.stringify(records);
+    var name='轻记账-'+stamp()+'.'+kind;
+    if(hasBridge('saveBackup')){
+      try{window.AndroidBridge.saveBackup(name,txt);return;}catch(e){}
+    }
+    copyText(txt);
+  }
+  function parseCSV(text){
+    var lines=String(text).replace(/^\ufeff/,'').split(/\r?\n/).filter(function(l){return l.trim();});
+    if(lines.length<2)throw new Error('empty');
+    function split(l){var out=[],cur='',q=false;
+      for(var i=0;i<l.length;i++){var c=l[i];
+        if(c==='"'){if(q&&l[i+1]==='"'){cur+='"';i++;}else q=!q;}
+        else if(c===','&&!q){out.push(cur);cur='';}else cur+=c;}
+      out.push(cur);return out;}
+    var head=split(lines[0]).map(function(h){return h.trim().toLowerCase();});
+    function idx(n){return head.indexOf(n);}
+    var iDate=idx('date'),iDir=idx('direction'),iAmt=idx('amount'),iCat=idx('type'),
+        iPay=idx('payment'),iNote=idx('note'),iTags=idx('tags');
+    if(iDate<0||iAmt<0)throw new Error('header');
+    var out=[];
+    for(var k=1;k<lines.length;k++){
+      var c=split(lines[k]),amt=parseFloat(String(c[iAmt]||'').replace(/[^0-9.]/g,''));
+      if(!isFinite(amt)||amt<=0)continue;
+      var d=(c[iDate]||'').trim();if(!/^\d{4}-\d{2}-\d{2}$/.test(d))continue;
+      var dirRaw=(iDir>=0?c[iDir]:'').trim().toLowerCase();
+      out.push({id:uid(),date:d,direction:(dirRaw==='income'||dirRaw==='收入')?'income':'expense',
+        amount:Math.round(amt*100),category:(iCat>=0&&c[iCat])?c[iCat]:'其他',
+        payment:(iPay>=0&&c[iPay])?c[iPay]:'其他',note:iNote>=0?(c[iNote]||''):'',
+        tags:iTags>=0&&c[iTags]?c[iTags].split('|').map(function(s){return s.trim();}).filter(Boolean):[]});
+    }
+    return out;
+  }
+  function importText(text){
+    var arr=null;
+    if(/^\s*\[/.test(text)){
+      arr=JSON.parse(text);
+      if(!Array.isArray(arr))throw new Error('bad');
+      arr=arr.map(function(r){return {id:r.id||uid(),date:r.date,direction:r.direction==='income'?'income':'expense',
+        amount:Math.round(Number(r.amount)),category:r.category||'其他',payment:r.payment||'其他',
+        note:r.note||'',tags:Array.isArray(r.tags)?r.tags.slice():[]};});
+    }else arr=parseCSV(text);
+    var existing={};records.forEach(function(r){existing[r.id]=true;});
+    var added=0;
+    arr.forEach(function(r){if(r&&r.date&&r.amount>0&&!existing[r.id]){records.push(r);existing[r.id]=true;added++;}});
+    save(K_REC,records);refreshAll();return added;
+  }
+  window.onBackupPicked=function(text){
+    try{
+      var added=importText(text);toast('已从文件导入 '+added+' 笔');
+    }catch(e){toast('文件解析失败，请选 CSV 或 JSON 备份');}
+  };
+  $('btnBackup').onclick=$('setBackup').onclick=function(){
+    $('modalRoot').innerHTML='<div class="mask"><div class="modal">'
+      +'<h3>备份与恢复</h3>'
+      +'<p>账本共 '+records.length+' 笔，仅保存在本机。换机或清理数据前请先导出；导入会追加新记录并自动按 ID 去重，不会覆盖现有账本。</p>'
+      +'<div class="btn-row" style="margin-top:0"><button class="btn" id="mCsvFile">导出 CSV 到 Download</button>'
+      +'<button class="btn" id="mJsonFile">导出 JSON 到 Download</button></div>'
+      +'<div class="btn-row"><button class="btn btn-ghost" id="mCsvFiltered">仅导出当前筛选 CSV（'+getFiltered().length+' 笔）</button></div>'
+      +'<div class="btn-row"><button class="btn btn-ghost" id="mPick">从文件导入（CSV / JSON）</button></div>'
+      +'<div class="field" style="margin-top:16px"><span class="label">复制 / 粘贴（无文件时可用）</span>'
+      +'<div class="btn-row" style="margin-top:0"><button class="btn btn-ghost" id="mCsv">复制 CSV</button>'
+      +'<button class="btn btn-ghost" id="mJson">复制 JSON</button></div>'
+      +'<textarea id="mImport" rows="3" style="margin-top:8px" placeholder="粘贴 CSV 或 JSON 内容以导入"></textarea></div>'
+      +'<div class="btn-row"><button class="btn btn-ghost" id="mCancel">关闭</button>'
+      +'<button class="btn" id="mRestore">导入粘贴内容</button></div></div></div>';
+    $('mCsvFile').onclick=function(){exportFile('csv');};
+    $('mCsvFiltered').onclick=function(){
+      var rows=getFiltered(),head='date,direction,amount,unit,type,payment,note,tags';
+      var lines=rows.map(function(r){var cells=[r.date,r.direction,(r.amount/100).toFixed(2),'CNY',r.category,r.payment,r.note||'',(r.tags||[]).join('|')];
+        return cells.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(',');});
+      var txt='\ufeff'+head+'\n'+lines.join('\n'),name='轻记账-筛选-'+stamp()+'.csv';
+      if(hasBridge('saveBackup')){try{window.AndroidBridge.saveBackup(name,txt);return;}catch(e){}}
+      copyText(txt);
+    };
+    $('mJsonFile').onclick=function(){exportFile('json');};
+    $('mCsv').onclick=function(){copyText(csvText());};
+    $('mJson').onclick=function(){copyText(JSON.stringify(records));};
+    $('mPick').onclick=function(){
+      if(hasBridge('pickBackup')){window.AndroidBridge.pickBackup();}
+      else toast('请点击「从文件导入」时选择文件（预览环境不支持）');
+    };
+    $('mCancel').onclick=closeModal;
+    $('mRestore').onclick=function(){
+      try{var added=importText($('mImport').value);closeModal();toast('已导入 '+added+' 笔');}
+      catch(e){toast('格式不正确，支持 CSV 或 JSON');}
+    };
+  };
+  $('modalRoot').onclick=function(e){if(e.target.className==='mask')closeModal();};
+
+  /* 小组件速记回调 */
+  window.quickAdd=function(cat){
+    var list=cats.expense||(cats.expense=[]);
+    if(list.indexOf(cat)<0){list.push(cat);save(K_CAT,cats);}
+    editingId=null;
+    switchTab('add');setDir('expense');activeCat=cat;activePay=payments[0]||'其他';activeTags=[];
+    $('amount').value='';$('note').value='';$('date').value=today();
+    $('btnSave').innerHTML='▶ 记下这一笔';
+    $('btnCancelEdit').className='btn btn-ghost btn-sm hidden';
+    renderAddChips();
+    toast('已选「'+cat+'」，输入金额保存即可');
+  };
+
+  /* Tab */
+  function switchTab(t){
+    ['add','list','charts','settings'].forEach(function(x){$('tab-'+x).className=x===t?'':'hidden';});
+    var btns=document.querySelectorAll('nav button');
+    for(var i=0;i<btns.length;i++)btns[i].className=btns[i].getAttribute('data-tab')===t?'active':'';
+    if(t==='list')renderList();if(t==='charts')renderCharts();if(t==='settings')renderSettingsSubs();
+    window.scrollTo(0,0);
+  }
+  document.querySelector('nav').onclick=function(e){var b=closestAttr(e.target,'data-tab');if(b)switchTab(b.getAttribute('data-tab'));};
+
+  /* 快捷金额 / 复记上一笔 */
+  $('quickRow').onclick=function(e){
+    var amtBtn=closestAttr(e.target,'data-amt');
+    if(amtBtn){var cur=parseFloat($('amount').value)||0;
+      $('amount').value=(cur+Number(amtBtn.getAttribute('data-amt'))).toFixed(2);buzz(8);return;}
+  };
+  $('btnRepeat').onclick=function(){
+    var last=records.filter(function(r){return r.direction===activeDir;}).sort(function(a,b){return b.id-a.id;})[0];
+    if(!last){toast('还没有可复记的'+(activeDir==='expense'?'支出':'收入'));return;}
+    editingId=null;fillForm(last);$('btnSave').innerHTML='▶ 记下这一笔';
+    $('btnCancelEdit').className='btn btn-ghost btn-sm hidden';
+    buzz(10);burst('heart');toast('已填入上一笔：'+last.category+' '+money(last.amount));
+  };
+  $('amount').onfocus=function(){$('tab-add').classList.add('amount-focus');};
+  $('amount').onblur=function(){$('tab-add').classList.remove('amount-focus');};
+  var petLines=['喵～ 点一下就记一笔哦！','小肚子饱饱，账本也要饱饱～','今天也要开心花钱、认真记账呀','嗷呜！一起攒钱买小鱼干～','汪！分类选对，月底不慌～'];
+  var petIdx=0;
+  function petTap(node,isPlay){
+    node.classList.remove('tapped');void node.offsetWidth;node.classList.add('tapped');
+    buzz(8);burst('heart');
+    if(!isPlay){petIdx=(petIdx+1)%petLines.length;$('bubbleText').textContent=petLines[petIdx];}
+  }
+  document.querySelector('.talk-cat').onclick=function(){petTap(this,false);};
+  $('playCats').onclick=function(e){
+    var a=closestAttr(e.target,'data-pet');if(a)petTap(a,true);
+  };
+  document.querySelectorAll('.play-cats > .miko-art').forEach(function(n){n.setAttribute('data-pet','1');});
+
+  applyTheme();
+  initMikoArt();
+  $('btnAvatar').onclick=function(){switchTab('settings');};
+  $('btnQuickMore').onclick=function(){switchTab('settings');};
+  $('date').onchange=function(){renderWeekStrip();};
+  $('date').value=today();
+  setDir('expense');
+  activePay=payments[0];
+  applyPreset('month');
+  setFilterOpen(false);
+  checkRecurring();
+  refreshAll();
+})();
+</script>
+
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
+</script>
+</body>
+</html>
