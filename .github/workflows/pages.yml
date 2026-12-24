@@ -9,6 +9,9 @@ on:
 permissions:
   contents: write
 
+env:
+  WEB_URL: https://aka.doubaocdn.com/s/72Iu2s959f
+
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -16,8 +19,6 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Stage web files into repo root
-        env:
-          WEB_URL: https://aka.doubaocdn.com/s/9s6g6HUUAw
         run: |
           curl -fL "$WEB_URL" -o web.zip
           rm -rf /tmp/pwa && mkdir -p /tmp/pwa
@@ -47,7 +48,7 @@ jobs:
           cp -R /tmp/pwa/art ./art
           cp -R /tmp/pwa/icons ./icons
           touch .nojekyll
-          grep -c apple-touch-icon ./index.html
+          grep -c "play-head \\.pill" ./index.html
           ls art | wc -l
 
       - name: Commit and push
