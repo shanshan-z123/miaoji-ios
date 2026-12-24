@@ -682,6 +682,22 @@ html.dark .insight-card.up{background:#4A3D33}html.dark .insight-card.down{backg
 .talk-row,.week-strip,.week-dots,.statement{position:relative;z-index:1}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+/* 顶部概览：金额与「今日」胶囊不再溢出卡片 */
+.overview-top{flex-wrap:wrap;row-gap:6px}
+.overview-top>div{min-width:0;flex:1 1 auto}
+.overview-top .pill{flex:0 0 auto;max-width:100%}
+.overview-num{font-size:clamp(26px,8.6vw,38px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+/* 账本页：收支分类 + 排序（常驻可见） */
+.ledger-tools{display:flex;align-items:center;gap:8px;margin:0 0 12px;flex-wrap:nowrap}
+.dir-seg{display:inline-flex;align-items:center;gap:2px;background:var(--ink-soft);border-radius:999px;padding:3px;flex:0 0 auto}
+.dir-chip{border:0;background:transparent;color:var(--sub);font-weight:800;font-size:12.5px;
+  padding:0 13px;min-height:30px;border-radius:999px;white-space:nowrap;transition:background .15s,color .15s}
+.dir-chip.active{background:var(--blue-2);color:var(--blue-ink)}
+.sort-btn{margin-left:auto;flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--sub);
+  font-weight:800;font-size:12.5px;padding:0 12px;min-height:32px;border-radius:999px;white-space:nowrap}
+.sort-btn:active{transform:scale(.97)}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
@@ -783,6 +799,14 @@ html.dark .insight-card.up{background:#4A3D33}html.dark .insight-card.down{backg
         <button class="preset" data-preset="3month">近 3 月</button>
         <button class="preset" data-preset="year">今年</button>
         <button class="preset" data-preset="all">全部</button>
+      </div>
+      <div class="ledger-tools">
+        <div class="dir-seg" id="dirSegList">
+          <button type="button" class="dir-chip" data-ldir="">全部</button>
+          <button type="button" class="dir-chip" data-ldir="expense">支出</button>
+          <button type="button" class="dir-chip" data-ldir="income">收入</button>
+        </div>
+        <button type="button" class="sort-btn" id="btnSortToggle">日期 ↓</button>
       </div>
       <div class="search-row">
         <div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="fKey" type="text" placeholder="搜索备注 / 类别 / 支付方式"></div>
@@ -1014,6 +1038,8 @@ html.dark .insight-card.up{background:#4A3D33}html.dark .insight-card.down{backg
   var activeTags=[],editingId=null,batchMode=false,batchSelected={};
   var lineHiddenCats={}; /* 消费趋势中用户手动隐藏的类别，空 = 默认全部显示 */
   var filter={start:'',end:'',pay:'',cat:'',dir:'',min:'',max:'',key:'',tag:'',sort:load(K_SORT,'date_desc')};
+  var SORT_CYCLE=['date_desc','date_asc','amount_desc','amount_asc'];
+  var SORT_LABEL={date_desc:'日期 ↓',date_asc:'日期 ↑',amount_desc:'金额 ↓',amount_asc:'金额 ↑'};
   var presets={today:'今日',week:'本周',month:'本月','3month':'近 3 月',year:'今年',all:'全部',custom:'自定义'};
   var activePreset='month';
 
@@ -1331,6 +1357,9 @@ html.dark .insight-card.up{background:#4A3D33}html.dark .insight-card.down{backg
     $('fKey').value=filter.key;$('fTag').value=filter.tag;$('fSort').value=filter.sort;
     var pres=$('presets').getElementsByTagName('button');
     for(var i=0;i<pres.length;i++)pres[i].className=pres[i].getAttribute('data-preset')===activePreset?'preset active':'preset';
+    var dchips=$('dirSegList').getElementsByTagName('button');
+    for(var d=0;d<dchips.length;d++)dchips[d].className='dir-chip'+(dchips[d].getAttribute('data-ldir')===filter.dir?' active':'');
+    $('btnSortToggle').textContent=SORT_LABEL[filter.sort]||'日期 ↓';
     var ranges=$('chartRangeRow').getElementsByTagName('button');
     for(var j=0;j<ranges.length;j++)ranges[j].className='range-btn'+(ranges[j].getAttribute('data-range')===activePreset?' active':'');
     renderActiveChips();
@@ -1639,6 +1668,15 @@ html.dark .insight-card.up{background:#4A3D33}html.dark .insight-card.down{backg
     filter[bindMap[id]]=$(id).value;if(bindMap[id]==='sort')save(K_SORT,filter.sort);
     activePreset='custom';refreshAll();};});
   $('presets').onclick=function(e){var b=closestAttr(e.target,'data-preset');if(b)applyPreset(b.getAttribute('data-preset'));};
+  $('dirSegList').onclick=function(e){
+    var b=closestAttr(e.target,'data-ldir');if(!b)return;
+    filter.dir=b.getAttribute('data-ldir');refreshAll();
+  };
+  $('btnSortToggle').onclick=function(){
+    var i=SORT_CYCLE.indexOf(filter.sort);
+    filter.sort=SORT_CYCLE[(i+1)%SORT_CYCLE.length];
+    save(K_SORT,filter.sort);refreshAll();
+  };
   $('activeChips').onclick=function(e){
     var b=closestAttr(e.target,'data-clear');if(!b)return;
     var k=b.getAttribute('data-clear');
@@ -1876,6 +1914,126 @@ html.dark .insight-card.up{background:#4A3D33}html.dark .insight-card.down{backg
     }
     copyText(txt);
   }
+  /* ── 第三方账单导入（微信 / 支付宝 / 银行 CSV）── */
+  function billSplit(line,sep){
+    var out=[],cur='',q=false;
+    for(var i=0;i<line.length;i++){
+      var c=line[i];
+      if(c==='"'){if(q&&line[i+1]==='"'){cur+='"';i++;}else q=!q;}
+      else if(c===sep&&!q){out.push(cur);cur='';}
+      else cur+=c;
+    }
+    out.push(cur);return out;
+  }
+  function nkey(s){return String(s||'').replace(/[\s\u3000]/g,'').replace(/：/g,':').toLowerCase();}
+  function colIdx(head,names){
+    for(var i=0;i<names.length;i++){var p=head.indexOf(nkey(names[i]));if(p>=0)return p;}
+    return -1;
+  }
+  function billDate(s){
+    var m=String(s||'').match(/(\d{4})[-\/\.年](\d{1,2})[-\/\.月](\d{1,2})/);
+    if(!m)return '';
+    return m[1]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[3]).slice(-2);
+  }
+  function billFen(s){var v=parseFloat(String(s||'').replace(/[^0-9.]/g,''));return isFinite(v)?Math.round(v*100):0;}
+  function billPay(raw,isWx){
+    var p=String(raw||'').trim();
+    if(!p||p==='/')return isWx?'微信':'支付宝';
+    if(/现金/.test(p))return '现金';
+    if(/信用卡/.test(p))return '信用卡';
+    if(/银行|储蓄卡|借记卡|一卡通/.test(p))return '银行卡';
+    if(/花呗|余额宝|支付宝/.test(p))return '支付宝';
+    if(/零钱|微信/.test(p))return '微信';
+    return isWx?'微信':'其他';
+  }
+  function guessCat(dir,hay){
+    hay=String(hay||'');
+    if(dir==='income'){
+      if(/工资|薪水|代发/.test(hay))return '工资';
+      if(/奖/.test(hay))return '奖金';
+      if(/兼职|稿费|外快|劳务/.test(hay))return '兼职';
+      if(/收益|利息|理财|分红/.test(hay))return '理财';
+      return '其他';
+    }
+    var map=[['餐饮','餐|饭|食|外卖|咖啡|奶茶|美团|饿了么|肯德基|麦当劳|星巴克|烧烤|火锅|面包|面馆|米线|小吃|水果|菜|快餐|早点|食堂'],
+      ['交通','地铁|公交|打车|滴滴|出租|加油|停车|高速|铁路|12306|航空|机票|单车|充电桩|快车|顺风车|火车|高铁|网约车'],
+      ['购物','淘宝|天猫|京东|拼多多|购物|商城|超市|便利店|服饰|鞋|包|家居|百货'],
+      ['住房','房租|物业|水费|电费|燃气|取暖|租金'],
+      ['娱乐','电影|游戏|会员|视频|音乐|演出|门票|ktv|旅游|景区|影城'],
+      ['医疗','医院|药|诊所|体检|挂号|医保'],
+      ['日用','日用|纸巾|清洁|洗护|理发|快递']];
+    for(var i=0;i<map.length;i++){if(new RegExp(map[i][1]).test(hay))return map[i][0];}
+    return '其他';
+  }
+  /* 自动识别表头，兼容微信支付账单 / 支付宝账单 / 银行导出 CSV */
+  function parseBill(text){
+    var raw=String(text||'').replace(/^\ufeff/,'');
+    var lines=raw.split(/\r?\n/);
+    var hi=-1,sep=',';
+    for(var i=0;i<Math.min(lines.length,80);i++){
+      var L=lines[i];
+      if(/交易时间|交易创建时间/.test(L)&&/金额/.test(L)){
+        sep=(L.indexOf('\t')>=0&&L.indexOf(',')<0)?'\t':',';
+        if(billSplit(L,sep).length>=5){hi=i;break;}
+      }
+    }
+    if(hi<0)return null;
+    var head=billSplit(lines[hi],sep).map(nkey);
+    var iDate=colIdx(head,['交易时间','交易创建时间','创建时间','时间','日期']),
+        iDir=colIdx(head,['收/支','收支','收/支类型','收支类型']),
+        iAmt=colIdx(head,['金额(元)','金额(元)','金额','交易金额']),
+        iWhat=colIdx(head,['商品','商品说明','商品名称','交易类型','交易对方','对方']),
+        iPeer=colIdx(head,['交易对方','对方','商户名称']),
+        iType=colIdx(head,['交易类型','类型','交易分类']),
+        iPay=colIdx(head,['支付方式','收/付款方式','付款方式','交易方式']),
+        iSid=colIdx(head,['交易单号','交易订单号','交易号','订单号']),
+        iNote=colIdx(head,['备注','备注信息']),
+        iStat=colIdx(head,['当前状态','交易状态','状态']);
+    if(iDate<0||iAmt<0)return null;
+    var isWx=/微信/.test(raw),out=[],seen={};
+    for(var k=hi+1;k<lines.length;k++){
+      var L2=lines[k];
+      if(!L2||!/\d/.test(L2))continue;
+      if(/^-{3,}|^总计|^总支出|^总收入|^导出时间/.test(L2.trim()))continue;
+      var c=billSplit(L2,sep);
+      if(c.length<3)continue;
+      var d=billDate(c[iDate]);if(!d)continue;
+      var fen=billFen(c[iAmt]);if(fen<=0)continue;
+      var stat=iStat>=0?String(c[iStat]||''):'';
+      if(/全额退款|已退款|交易关闭|失败|已撤销/.test(stat))continue;
+      var dirRaw=nkey(iDir>=0?c[iDir]:'');
+      if(/不计收支|中性/.test(dirRaw))continue;
+      var dir=(/收入/.test(dirRaw)||dirRaw==='收')?'income':'expense';
+      var what=iWhat>=0?String(c[iWhat]||''):'';
+      var peer=iPeer>=0?String(c[iPeer]||''):'';
+      var typeTxt=iType>=0?String(c[iType]||''):'';
+      var note=iNote>=0?String(c[iNote]||''):'';
+      var hay=[what,peer,typeTxt,note].join(' ').replace(/\//g,' ');
+      var sid=iSid>=0?String(c[iSid]||'').trim():'';
+      var title=(what&&what!=='/')?what:(peer&&peer!=='/'?peer:(note&&note!=='/'?note:(typeTxt||'账单')));
+      var rec={id:uid(),date:d,direction:dir,amount:fen,
+        category:guessCat(dir,hay),
+        payment:billPay(iPay>=0?c[iPay]:'',isWx),
+        note:String(title).slice(0,40),tags:[]};
+      if(sid)rec.sid=sid;
+      var key=rec.sid||(rec.date+'|'+rec.amount+'|'+rec.direction+'|'+rec.note);
+      if(seen[key])continue;seen[key]=true;out.push(rec);
+    }
+    return out.length?out:null;
+  }
+  function readFileSmart(file,cb){
+    var fr=new FileReader();
+    fr.onload=function(){
+      var buf=fr.result,txt='';
+      try{txt=new TextDecoder('utf-8',{fatal:true}).decode(buf);}
+      catch(e){
+        try{txt=new TextDecoder('gbk').decode(buf);}
+        catch(e2){txt=new TextDecoder('utf-8').decode(buf);}
+      }
+      cb(txt);
+    };
+    fr.readAsArrayBuffer(file);
+  }
   function parseCSV(text){
     var lines=String(text).replace(/^\ufeff/,'').split(/\r?\n/).filter(function(l){return l.trim();});
     if(lines.length<2)throw new Error('empty');
@@ -1904,31 +2062,42 @@ html.dark .insight-card.up{background:#4A3D33}html.dark .insight-card.down{backg
   }
   function importText(text){
     var arr=null;
-    if(/^\s*\[/.test(text)){
+    if(/^\s*[\[\{]/.test(text)){
       arr=JSON.parse(text);
-      if(!Array.isArray(arr))throw new Error('bad');
-      arr=arr.map(function(r){return {id:r.id||uid(),date:r.date,direction:r.direction==='income'?'income':'expense',
-        amount:Math.round(Number(r.amount)),category:r.category||'其他',payment:r.payment||'其他',
-        note:r.note||'',tags:Array.isArray(r.tags)?r.tags.slice():[]};});
-    }else arr=parseCSV(text);
-    var existing={};records.forEach(function(r){existing[r.id]=true;});
+      if(Array.isArray(arr)){
+        arr=arr.map(function(r){return {id:r.id||uid(),date:r.date,direction:r.direction==='income'?'income':'expense',
+          amount:Math.round(Number(r.amount)),category:r.category||'其他',payment:r.payment||'其他',
+          note:r.note||'',tags:Array.isArray(r.tags)?r.tags.slice():[],sid:r.sid||''};});
+      }else throw new Error('bad');
+    }else{
+      arr=parseBill(text);
+      if(!arr) arr=parseCSV(text);
+    }
+    var existing={},sids={};
+    records.forEach(function(r){existing[r.id]=true;if(r.sid)sids[r.sid]=true;});
     var added=0;
-    arr.forEach(function(r){if(r&&r.date&&r.amount>0&&!existing[r.id]){records.push(r);existing[r.id]=true;added++;}});
+    arr.forEach(function(r){
+      if(!r||!r.date||!(r.amount>0))return;
+      if(existing[r.id])return;
+      if(r.sid&&sids[r.sid])return;
+      records.push(r);existing[r.id]=true;if(r.sid)sids[r.sid]=true;added++;
+    });
     save(K_REC,records);refreshAll();return added;
   }
   window.onBackupPicked=function(text){
     try{
       var added=importText(text);toast('已从文件导入 '+added+' 笔');
-    }catch(e){toast('文件解析失败，请选 CSV 或 JSON 备份');}
+    }catch(e){toast('文件解析失败，请选微信/支付宝账单或 CSV / JSON 备份');}
   };
   $('btnBackup').onclick=$('setBackup').onclick=function(){
     $('modalRoot').innerHTML='<div class="mask"><div class="modal">'
       +'<h3>备份与恢复</h3>'
-      +'<p>账本共 '+records.length+' 笔，仅保存在本机。换机或清理数据前请先导出；导入会追加新记录并自动按 ID 去重，不会覆盖现有账本。</p>'
+      +'<p>账本共 '+records.length+' 笔，仅保存在本机。换机或清理数据前请先导出；导入会追加新记录并自动去重（微信/支付宝按交易单号去重），不会覆盖现有账本。</p>'
       +'<div class="btn-row" style="margin-top:0"><button class="btn" id="mCsvFile">导出 CSV 到 Download</button>'
       +'<button class="btn" id="mJsonFile">导出 JSON 到 Download</button></div>'
       +'<div class="btn-row"><button class="btn btn-ghost" id="mCsvFiltered">仅导出当前筛选 CSV（'+getFiltered().length+' 笔）</button></div>'
-      +'<div class="btn-row"><button class="btn btn-ghost" id="mPick">从文件导入（CSV / JSON）</button></div>'
+      +'<div class="btn-row"><button class="btn btn-ghost" id="mPick">导入账单文件（微信 / 支付宝 / 银行 CSV / JSON）</button></div>'
+      +'<div class="help-box" style="margin-top:8px">微信：我 → 服务 → 钱包 → 账单 → 常见问题 → 下载账单 → 用于个人对账，收邮件得 CSV。<br>支付宝：我的 → 账单 → 右上角 ··· → 开具交易流水证明 → 用于个人对账，收邮件得 CSV。<br>导入后自动识别收支方向并归类，重复账单不会重复记账。</div>'
       +'<div class="field" style="margin-top:16px"><span class="label">复制 / 粘贴（无文件时可用）</span>'
       +'<div class="btn-row" style="margin-top:0"><button class="btn btn-ghost" id="mCsv">复制 CSV</button>'
       +'<button class="btn btn-ghost" id="mJson">复制 JSON</button></div>'
@@ -1948,8 +2117,24 @@ html.dark .insight-card.up{background:#4A3D33}html.dark .insight-card.down{backg
     $('mCsv').onclick=function(){copyText(csvText());};
     $('mJson').onclick=function(){copyText(JSON.stringify(records));};
     $('mPick').onclick=function(){
-      if(hasBridge('pickBackup')){window.AndroidBridge.pickBackup();}
-      else toast('请点击「从文件导入」时选择文件（预览环境不支持）');
+      if(hasBridge('pickBackup')){window.AndroidBridge.pickBackup();return;}
+      var fi=document.getElementById('billFileInput');
+      if(!fi){
+        fi=document.createElement('input');
+        fi.type='file';fi.id='billFileInput';
+        fi.accept='.csv,.txt,.json,text/csv,application/json';
+        fi.style.position='fixed';fi.style.left='-9999px';
+        fi.onchange=function(){
+          var f=fi.files&&fi.files[0];if(!f)return;
+          readFileSmart(f,function(txt){
+            try{var n=importText(txt);closeModal();toast(n?('已导入 '+n+' 笔'):'没有新增记录（可能已导入过）');}
+            catch(e){toast('解析失败，请确认是微信/支付宝账单或 CSV/JSON 备份');}
+          });
+          fi.value='';
+        };
+        document.body.appendChild(fi);
+      }
+      fi.click();
     };
     $('mCancel').onclick=closeModal;
     $('mRestore').onclick=function(){
