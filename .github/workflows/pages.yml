@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 env:
-  WEB_URL: https://aka.doubaocdn.com/s/mRIIfSDe5R
+  WEB_URL: https://aka.doubaocdn.com/s/frUXEeJeLX
 
 jobs:
   publish:
