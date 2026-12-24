@@ -1,0 +1,93 @@
+name: Build iOS IPA
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  ASSETS_URL: https://aka.doubaocdn.com/s/UFIlUPmWRu
+
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch web assets
+        run: |
+          curl -fL "$ASSETS_URL" -o assets.zip
+          unzip -oq assets.zip
+          test -f WebAssets/index.html
+          ls WebAssets | head -5
+          ls WebAssets/art | wc -l
+
+      - name: Show toolchain
+        run: xcodebuild -version && xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned app
+        id: build
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project Miaoji.xcodeproj \
+            -scheme Miaoji \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee build.log
+
+      - name: Package ipa into base64 chunks
+        if: steps.build.outcome == 'success'
+        run: |
+          mkdir -p out/Payload
+          cp -R build/Build/Products/Release-iphoneos/Miaoji.app out/Payload/
+          (cd out && zip -qry Miaoji-unsigned.ipa Payload)
+          ls -lh out/Miaoji-unsigned.ipa
+          rm -rf dist && mkdir -p dist
+          base64 -i out/Miaoji-unsigned.ipa -o dist/ipa.b64
+          split -b 500000 dist/ipa.b64 dist/ipa.b64.part.
+          rm -f dist/ipa.b64
+          ls -l dist
+
+      - name: Publish chunks
+        if: steps.build.outcome == 'success'
+        run: |
+          git config user.name "ci-bot"
+          git config user.email "ci-bot@users.noreply.github.com"
+          git add -A dist
+          git commit -m "ci: ipa chunks [skip ci]" || echo "no changes"
+          git push origin HEAD:main
+
+      - name: Publish failure log
+        if: steps.build.outcome != 'success'
+        run: |
+          rm -rf dist && mkdir -p dist
+          tail -c 150000 build.log > dist/build-log.txt || echo "no log" > dist/build-log.txt
+          git config user.name "ci-bot"
+          git config user.email "ci-bot@users.noreply.github.com"
+          git add -A dist
+          git commit -m "ci: build log [skip ci]" || echo "no changes"
+          git push origin HEAD:main
+
+      - uses: actions/upload-artifact@v4
+        if: steps.build.outcome == 'success'
+        with:
+          name: Miaoji-unsigned-ipa
+          path: out/Miaoji-unsigned.ipa
+          retention-days: 30

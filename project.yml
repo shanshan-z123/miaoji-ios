@@ -1,0 +1,34 @@
+name: Miaoji
+options:
+  bundleIdPrefix: com.miaoji
+  deploymentTarget:
+    iOS: "14.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+
+targets:
+  Miaoji:
+    type: application
+    platform: iOS
+    sources:
+      - path: MiaojiApp
+        excludes:
+          - "Info.plist"
+      - path: WebAssets
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.miaoji.app
+        PRODUCT_NAME: Miaoji
+        INFOPLIST_FILE: MiaojiApp/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_EMIT_LOC_STRINGS: NO
